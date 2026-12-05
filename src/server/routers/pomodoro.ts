@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
 import { guard } from "@/lib/trpc-errors";
+import { creditFocusSession } from "../focus-credit";
 
 /** Start of "today" in the caller's zone, given their UTC offset in minutes (Date#getTimezoneOffset). */
 function startOfLocalDay(tzOffsetMin: number, daysAgo = 0) {
@@ -34,12 +35,15 @@ export const pomodoroRouter = router({
 
   finish: protectedProcedure
     .input(z.object({ id: z.string(), completed: z.boolean() }))
-    .mutation(({ ctx, input }) =>
-      ctx.db.pomodoroSession.updateMany({
+    .mutation(async ({ ctx, input }) => {
+      const res = await ctx.db.pomodoroSession.updateMany({
         where: { id: input.id, userId: ctx.userId, endedAt: null },
         data: { completed: input.completed, endedAt: new Date() },
-      }),
-    ),
+      });
+      // Only the first finish of a completed session credits planner rows (idempotent on retries).
+      const credited = res.count === 1 && input.completed ? await creditFocusSession(ctx.db, ctx.userId, input.id) : [];
+      return { count: res.count, credited };
+    }),
 
   /** Today's completed sessions + focus minutes, and per-day minutes for the last 7 days. */
   stats: protectedProcedure.input(tz).query(async ({ ctx, input }) => {

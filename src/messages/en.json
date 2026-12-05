@@ -227,7 +227,16 @@
       "linkPrayerHint": "Shows the prayer time under the item name.",
       "cancel": "Cancel",
       "save": "Save",
-      "add": "Add"
+      "add": "Add",
+      "linkSchedule": "Link to a timetable class",
+      "noSchedule": "Not linked",
+      "linkScheduleHint": "Days and times come from the timetable and update automatically when you edit it.",
+      "focusCount": "Count focus sessions automatically",
+      "focusOff": "Off",
+      "focusAll": "All sessions",
+      "focusLabel": "Specific label",
+      "focusLabelPlaceholder": "e.g. Math",
+      "focusCountHint": "Each completed focus session adds its minutes to today's cell (or hours if the unit is hours)."
     },
     "form": {
       "createTitle": "New plan",
@@ -260,7 +269,11 @@
       "cancel": "Cancel",
       "create": "Create plan",
       "save": "Save"
-    }
+    },
+    "linkedDays": "{n} times a week",
+    "linkedHint": "Linked to the timetable",
+    "focusLinkedHint": "Focus sessions are counted automatically",
+    "focusAuto": "auto"
   },
   "focus": {
     "title": "Focus timer",
@@ -303,7 +316,8 @@
       "autoStartBreaks": "Auto-start breaks",
       "autoStartFocus": "Auto-start focus after a break",
       "chime": "Chime when a session ends"
-    }
+    },
+    "credited": "Minutes added to your planner: {rows}"
   },
   "exams": {
     "title": "Exams",
@@ -354,7 +368,12 @@
     "prayerTimes": "Prayer times",
     "details": "Details",
     "todayTimetable": "Today's timetable",
-    "noTimetable": "Nothing on today's timetable."
+    "noTimetable": "Nothing on today's timetable.",
+    "attendance": {
+      "title": "Did you attend?",
+      "attended": "Attended",
+      "missed": "Missed"
+    }
   },
   "stats": {
     "title": "Stats",
@@ -489,7 +508,22 @@
     "viewList": "List",
     "viewGrid": "Weekly grid",
     "gridEmpty": "Tap any empty slot to add an activity",
-    "addAt": "Add at"
+    "addAt": "Add at",
+    "link": {
+      "open": "Track in planner",
+      "title": "Track classes in the planner",
+      "description": "Each class becomes a row (attended ✓ / missed ✗) in your plan, with its days and times from the timetable, kept in sync.",
+      "plan": "Plan",
+      "classes": "Classes",
+      "already": "linked",
+      "noPlans": "Create a plan first to track your classes.",
+      "createPlan": "Create a plan",
+      "noClasses": "Add classes to your timetable first.",
+      "cancel": "Cancel",
+      "submit": "Link {n, plural, =0 {} =1 {1 class} other {# classes}}",
+      "done": "{n, plural, =0 {All classes were already linked} =1 {Linked 1 class} other {Linked # classes}}",
+      "trackedIn": "Tracked in: {plans}"
+    }
   },
   "days": {
     "SAT": "Saturday",

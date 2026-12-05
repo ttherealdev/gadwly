@@ -10,6 +10,10 @@ import {
   ROW_KINDS,
   dayIndex,
   weekProgress,
+  scheduleKeyOf,
+  maskFromScheduleDays,
+  MISSED,
+  type WeekdayKey,
   type RowKind,
   type RowCadence,
 } from "@/shared/planner";
@@ -39,7 +43,38 @@ const rowFields = z.object({
   unit: z.string().trim().max(20).nullish(),
   weekdays: z.number().int().min(1).max(127),
   prayer: z.enum(PRAYERS).nullish(),
+  scheduleKey: z.string().trim().max(120).transform(scheduleKeyOf).nullish(),
+  focusLabel: z.string().trim().max(80).nullish(),
 });
+
+type Slot = { day: WeekdayKey; startTime: string; endTime: string };
+
+/** Timetable slots grouped by link key, for the given keys only. */
+async function slotsByKey(db: Db, userId: string, keys: (string | null)[]) {
+  const wanted = new Set(keys.filter((k): k is string => !!k));
+  const map = new Map<string, Slot[]>();
+  if (!wanted.size) return map;
+  const items = await db.scheduleItem.findMany({
+    where: { userId },
+    select: { title: true, day: true, startTime: true, endTime: true },
+    orderBy: { startTime: "asc" },
+  });
+  for (const it of items) {
+    const key = scheduleKeyOf(it.title);
+    if (!wanted.has(key)) continue;
+    map.set(key, [...(map.get(key) ?? []), { day: it.day, startTime: it.startTime, endTime: it.endTime }]);
+  }
+  return map;
+}
+
+/** Linked rows take their active weekdays (and times) from the timetable. */
+function withSchedule<R extends { scheduleKey: string | null; weekdays: number }>(rows: R[], startDate: Date, map: Map<string, Slot[]>) {
+  return rows.map((r) => {
+    const slots = r.scheduleKey ? map.get(r.scheduleKey) ?? [] : [];
+    const mask = slots.length ? maskFromScheduleDays(startDate, slots.map((x) => x.day)) : 0;
+    return { ...r, weekdays: mask || r.weekdays, schedule: slots };
+  });
+}
 
 async function assertPlan(db: Db, userId: string, planId: string) {
   const plan = await db.plan.findFirst({ where: { id: planId, userId }, select: { id: true, weeks: true } });
@@ -66,6 +101,8 @@ const rowSelect = {
   unit: true,
   weekdays: true,
   prayer: true,
+  scheduleKey: true,
+  focusLabel: true,
   position: true,
 } as const;
 
@@ -79,7 +116,9 @@ export const plannerRouter = router({
         rows: { select: { ...rowSelect, entries: { select: { rowId: true, slot: true, value: true } } } },
       },
     });
-    return plans.map(({ rows, ...plan }) => {
+    const map = await slotsByKey(ctx.db, ctx.userId, plans.flatMap((p) => p.rows.map((r) => r.scheduleKey)));
+    return plans.map(({ rows: rawRows, ...plan }) => {
+      const rows = withSchedule(rawRows, plan.startDate, map);
       const day = dayIndex(plan.startDate, input.today);
       const week = Math.min(Math.max(Math.floor(day / 7), 0), plan.weeks - 1);
       const entries = rows.flatMap((r) => r.entries);
@@ -111,8 +150,45 @@ export const plannerRouter = router({
       },
     });
     if (!plan) throw new TRPCError({ code: "NOT_FOUND" });
-    return plan;
+    const map = await slotsByKey(ctx.db, ctx.userId, plan.rows.map((r) => r.scheduleKey));
+    return { ...plan, rows: withSchedule(plan.rows, plan.startDate, map) };
   }),
+
+  /** Distinct timetable classes the user can link a row to. */
+  scheduleOptions: protectedProcedure.query(async ({ ctx }) => {
+    const items = await ctx.db.scheduleItem.findMany({ where: { userId: ctx.userId }, select: { title: true } });
+    const seen = new Map<string, string>();
+    for (const it of items) if (!seen.has(scheduleKeyOf(it.title))) seen.set(scheduleKeyOf(it.title), it.title.trim());
+    return [...seen].map(([key, title]) => ({ key, title }));
+  }),
+
+  /** Which active plans track each timetable class (key -> plans). */
+  scheduleLinks: protectedProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db.planRow.findMany({
+      where: { scheduleKey: { not: null }, plan: { userId: ctx.userId, archived: false } },
+      select: { scheduleKey: true, plan: { select: { id: true, title: true, emoji: true } } },
+    });
+    const out: Record<string, { id: string; title: string; emoji: string | null }[]> = {};
+    for (const r of rows) (out[r.scheduleKey!] ??= []).push(r.plan);
+    return out;
+  }),
+
+  /** Track timetable classes in a plan: one CHECK row per class (attendance), skipping ones already linked. */
+  linkSchedule: protectedProcedure
+    .input(z.object({ planId: z.string(), titles: z.array(z.string().trim().min(1).max(120)).min(1).max(50) }))
+    .mutation(async ({ ctx, input }) => {
+      await assertPlan(ctx.db, ctx.userId, input.planId);
+      const existing = await ctx.db.planRow.findMany({ where: { planId: input.planId }, select: { scheduleKey: true, position: true } });
+      const have = new Set(existing.map((r) => r.scheduleKey));
+      let pos = Math.max(-1, ...existing.map((r) => r.position)) + 1;
+      const fresh = [...new Map(input.titles.map((t) => [scheduleKeyOf(t), t])).entries()].filter(([k]) => !have.has(k));
+      if (fresh.length) {
+        await ctx.db.planRow.createMany({
+          data: fresh.map(([key, title]) => ({ planId: input.planId, label: title, kind: "CHECK", group: "LESSON", scheduleKey: key, position: pos++ })),
+        });
+      }
+      return { added: fresh.length };
+    }),
 
   create: protectedProcedure
     .input(planFields.extend({ template: z.enum(TEMPLATE_IDS).default("blank"), locale: z.enum(["ar", "en"]).default("ar") }))
@@ -126,6 +202,7 @@ export const plannerRouter = router({
         target: r.target ?? null,
         unit: r.unit?.[locale] ?? null,
         prayer: r.prayer ?? null,
+        focusLabel: r.focusLabel ?? null,
         position: i,
       }));
       return ctx.db.plan.create({
@@ -169,8 +246,8 @@ export const plannerRouter = router({
         weeks: src.weeks,
         startDate: toDate(input.startDate),
         rows: {
-          create: src.rows.map(({ label, kind, group, cadence, target, unit, weekdays, prayer, position }) => ({
-            label, kind, group, cadence, target, unit, weekdays, prayer, position,
+          create: src.rows.map(({ label, kind, group, cadence, target, unit, weekdays, prayer, scheduleKey, focusLabel, position }) => ({
+            label, kind, group, cadence, target, unit, weekdays, prayer, scheduleKey, focusLabel, position,
           })),
         },
       },
@@ -250,7 +327,7 @@ export const plannerRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: "NOT_A_NUMBER" });
       }
       const where = { rowId_slot: { rowId: input.rowId, slot: input.slot } };
-      if (value === "" || (row.kind === "CHECK" && value !== "1")) {
+      if (value === "" || (row.kind === "CHECK" && value !== "1" && value !== MISSED)) {
         await ctx.db.planEntry.deleteMany({ where: { rowId: input.rowId, slot: input.slot } });
         return { rowId: input.rowId, slot: input.slot, value: null };
       }
@@ -286,14 +363,19 @@ export const plannerRouter = router({
       ? await ctx.db.planEntry.findMany({ where: { rowId: { in: rowIds } }, select: { rowId: true, slot: true, value: true } })
       : [];
     const byKey = new Map(entries.map((e) => [`${e.rowId}:${e.slot}`, e.value]));
-    return active.map(({ rows, startDate: _start, ...p }) => ({
+    const map = await slotsByKey(ctx.db, ctx.userId, active.flatMap((p) => p.rows.map((r) => r.scheduleKey)));
+    const todayKey = (["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const)[toDate(input.today).getUTCDay()];
+    return active.map(({ rows, startDate, ...p }) => ({
       ...p,
-      rows: rows
+      rows: withSchedule(rows, startDate, map)
         .filter((r) => r.cadence === "WEEKLY" || (r.weekdays & (1 << p.day % 7)) !== 0)
-        .map((r) => {
+        .map(({ schedule, ...r }) => {
           const slot = r.cadence === "WEEKLY" ? Math.floor(p.day / 7) : p.day;
-          return { ...r, slot, value: byKey.get(`${r.id}:${slot}`) ?? null };
-        }),
+          const time = schedule.find((x) => x.day === todayKey) ?? null;
+          return { ...r, slot, time, value: byKey.get(`${r.id}:${slot}`) ?? null };
+        })
+        // classes first by start time, then everything else in plan order
+        .sort((a, b) => (a.time && b.time ? a.time.startTime.localeCompare(b.time.startTime) : 0)),
     }));
   }),
 });

@@ -80,6 +80,7 @@ export function TodayChecklist() {
                     <div className="truncate text-[11px] text-muted-foreground">
                       {r.plan.emoji} {r.plan.title}
                       {r.prayer && times && <span className="ms-1.5 font-black text-prayer">· {formatClock(times[r.prayer as PrayerKey], locale)}</span>}
+                      {r.time && <span className="ms-1.5 font-black" dir="ltr">· {r.time.startTime}–{r.time.endTime}</span>}
                     </div>
                   </div>
                   <div className={cn(r.kind === "TEXT" && "w-32")}>

@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { CalendarClock, Timer } from "lucide-react";
+import { useTRPC } from "@/lib/trpc";
 import { useTranslations } from "next-intl";
 import { Check, Hash, Type } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -24,6 +27,8 @@ export type RowDraft = {
   unit: string | null;
   weekdays: number;
   prayer: PrayerKey | null;
+  scheduleKey: string | null;
+  focusLabel: string | null;
 };
 
 const empty: RowDraft = {
@@ -35,6 +40,8 @@ const empty: RowDraft = {
   unit: null,
   weekdays: ALL_DAYS_MASK,
   prayer: null,
+  scheduleKey: null,
+  focusLabel: null,
 };
 
 export function RowDialog({
@@ -57,6 +64,8 @@ export function RowDialog({
   const t = useTranslations("planner.row");
   const tg = useTranslations("planner.groups");
   const tp = useTranslations("prayers");
+  const trpc = useTRPC();
+  const { data: classes = [] } = useQuery({ ...trpc.planner.scheduleOptions.queryOptions(), enabled: open });
   const initial: RowDraft = row
     ? {
         label: row.label,
@@ -67,6 +76,8 @@ export function RowDialog({
         unit: row.unit,
         weekdays: row.weekdays,
         prayer: (row.prayer as PrayerKey | null) ?? null,
+        scheduleKey: row.scheduleKey ?? null,
+        focusLabel: row.focusLabel ?? null,
       }
     : { ...empty, group: defaultGroup ?? "TASK" };
   const [d, setD] = useState<RowDraft>(initial);
@@ -93,7 +104,7 @@ export function RowDialog({
           className="space-y-5"
           onSubmit={(e) => {
             e.preventDefault();
-            if (d.label.trim()) onSubmit({ ...d, label: d.label.trim() });
+            if (d.label.trim()) onSubmit({ ...d, label: d.label.trim(), focusLabel: d.focusLabel === "" ? null : d.focusLabel });
           }}
         >
           <div className="space-y-2">
@@ -162,7 +173,52 @@ export function RowDialog({
             </div>
           </div>
 
-          {d.cadence === "DAILY" && (
+          {classes.length > 0 && d.cadence === "DAILY" && (
+            <div className="space-y-2 rounded-lg border-2 border-ink bg-secondary/40 p-3">
+              <Label className="flex items-center gap-2"><CalendarClock className="size-4" />{t("linkSchedule")}</Label>
+              <Select
+                value={d.scheduleKey ?? "none"}
+                onValueChange={(v) => {
+                  const key = v === "none" ? null : (v as string);
+                  setD((p) => ({ ...p, scheduleKey: key, label: p.label || classes.find((c) => c.key === key)?.title || "" }));
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue>{(v: string) => (v === "none" ? t("noSchedule") : classes.find((c) => c.key === v)?.title ?? v)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("noSchedule")}</SelectItem>
+                  {classes.map((c) => (
+                    <SelectItem key={c.key} value={c.key}>{c.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs font-semibold text-muted-foreground">{t("linkScheduleHint")}</p>
+            </div>
+          )}
+
+          {d.kind === "NUMBER" && (
+            <div className="space-y-2 rounded-lg border-2 border-ink bg-accent/40 p-3">
+              <Label className="flex items-center gap-2"><Timer className="size-4" />{t("focusCount")}</Label>
+              <Segmented
+                className="w-full"
+                size="sm"
+                value={d.focusLabel === null ? "off" : d.focusLabel === "*" ? "all" : "label"}
+                onChange={(v) => set("focusLabel", v === "off" ? null : v === "all" ? "*" : d.label || "")}
+                options={[
+                  { value: "off", label: t("focusOff") },
+                  { value: "all", label: t("focusAll") },
+                  { value: "label", label: t("focusLabel") },
+                ]}
+              />
+              {d.focusLabel !== null && d.focusLabel !== "*" && (
+                <Input value={d.focusLabel} maxLength={80} onChange={(e) => set("focusLabel", e.target.value)} placeholder={t("focusLabelPlaceholder")} />
+              )}
+              <p className="text-xs font-semibold text-muted-foreground">{t("focusCountHint")}</p>
+            </div>
+          )}
+
+          {d.cadence === "DAILY" && !d.scheduleKey && (
             <div className="space-y-2">
               <Label>{t("days")}</Label>
               <div className="flex gap-1.5">

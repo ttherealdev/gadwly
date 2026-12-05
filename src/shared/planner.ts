@@ -107,3 +107,30 @@ export function rowStreak(row: RowLike, entries: EntryLike[], today: number) {
   }
   return streak;
 }
+
+/* ---------------- Timetable ↔ planner link ---------------- */
+
+export const WEEKDAY_KEYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const; // JS getDay() order
+export type WeekdayKey = (typeof WEEKDAY_KEYS)[number];
+
+/** Normalized timetable title used as the link key ("  Physics " -> "physics"). */
+export function scheduleKeyOf(title: string) {
+  return title.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/** JS weekday (0 = Sunday) of the n-th day of a plan week. */
+export function jsWeekdayOfPlanDay(startDate: string | Date, dayOfWeek: number) {
+  return dateOfSlot(startDate, dayOfWeek).getUTCDay();
+}
+
+/** Weekday bitmask (bit 0 = plan's first weekday) for the timetable days a class meets on. */
+export function maskFromScheduleDays(startDate: string | Date, days: WeekdayKey[]) {
+  let mask = 0;
+  for (let d = 0; d < 7; d++) {
+    if (days.includes(WEEKDAY_KEYS[jsWeekdayOfPlanDay(startDate, d)])) mask |= 1 << d;
+  }
+  return mask;
+}
+
+/** CHECK rows can also be explicitly marked "missed" (e.g. skipped class). */
+export const MISSED = "0";

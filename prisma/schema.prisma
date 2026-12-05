@@ -185,12 +185,19 @@ model PlanRow {
   weekdays Int            @default(127)
   /// Fajr | Dhuhr | Asr | Maghrib | Isha — shows that prayer's time under the label.
   prayer   String?
+  /// Links the row to timetable classes with this (normalized) title: active
+  /// days and times come from the timetable and stay in sync automatically.
+  scheduleKey String?
+  /// Completed focus sessions with this label add their minutes to the row
+  /// (NUMBER rows). "*" = every session.
+  focusLabel  String?
   position Int            @default(0)
 
   plan    Plan        @relation(fields: [planId], references: [id], onDelete: Cascade)
   entries PlanEntry[]
 
   @@index([planId, position])
+  @@index([scheduleKey])
   @@map("plan_row")
 }
 

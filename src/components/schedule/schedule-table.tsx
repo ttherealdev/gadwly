@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Plus, Rows3, LayoutGrid as GridIcon } from "lucide-react";
+import { ListChecks, Plus, Rows3, LayoutGrid as GridIcon } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,6 +16,7 @@ import { DAYS, type Day, type ScheduleItemDTO } from "./constants";
 import { ScheduleListView } from "./list-view";
 import { ScheduleGridView } from "./grid-view";
 import { TaskDialog } from "./task-dialog";
+import { LinkPlannerDialog } from "./link-planner-dialog";
 
 export function ScheduleTable() {
   const t = useTranslations("schedule");
@@ -30,7 +31,11 @@ export function ScheduleTable() {
   const listKey = trpc.schedule.list.queryKey();
   const { data, isLoading } = useQuery(trpc.schedule.list.queryOptions());
   const items = useMemo(() => (data ?? []) as ScheduleItemDTO[], [data]);
-  const invalidate = () => qc.invalidateQueries({ queryKey: listKey });
+  // Linked planner rows follow the timetable, so refresh them too.
+  const invalidate = () => {
+    void qc.invalidateQueries({ queryKey: listKey });
+    void qc.invalidateQueries({ queryKey: trpc.planner.pathKey() });
+  };
   const cycleStatus = useMutation(trpc.schedule.updateStatus.mutationOptions({ onSuccess: invalidate }));
   const remove = useMutation(trpc.schedule.delete.mutationOptions({ onSuccess: invalidate }));
 
@@ -38,6 +43,7 @@ export function ScheduleTable() {
   const [editItem, setEditItem] = useState<ScheduleItemDTO | null>(null);
   const [prefill, setPrefill] = useState<{ day: Day; startTime: string; endTime: string } | undefined>();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
 
   const filtered = useMemo(
     () => (dayFilter === "ALL" ? items : items.filter((i) => i.day === dayFilter)),
@@ -66,7 +72,17 @@ export function ScheduleTable() {
 
   return (
     <>
-    <PageHeader title={t("title")} description={t("subtitle")} />
+    <PageHeader
+      title={t("title")}
+      description={t("subtitle")}
+      actions={
+        items.length > 0 && (
+          <Button variant="success" onClick={() => setLinkOpen(true)}>
+            <ListChecks /> {t("link.open")}
+          </Button>
+        )
+      }
+    />
     <Card className="overflow-hidden">
       <CardHeader className="flex-col items-start gap-3 sm:flex-row sm:items-center">
         <div className="flex w-full items-center gap-2">
@@ -150,6 +166,7 @@ export function ScheduleTable() {
       </CardContent>
 
       <TaskDialog open={dialogOpen} onOpenChange={setDialogOpen} item={editItem} prefill={prefill} />
+      <LinkPlannerDialog open={linkOpen} onOpenChange={setLinkOpen} />
     </Card>
     </>
   );

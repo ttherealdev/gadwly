@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CloudRain, Flame, Maximize2, Minimize2, Pause, Play, RotateCcw, Settings2, SkipForward, Waves } from "lucide-react";
+import { toast } from "sonner";
 import { useTRPC } from "@/lib/trpc";
 import { cn, formatMinutes } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,7 +58,15 @@ export function FocusPage() {
   const { data: stats } = useQuery(trpc.pomodoro.stats.queryOptions({ tzOffset }));
   const startM = useMutation(trpc.pomodoro.start.mutationOptions());
   const finishM = useMutation(
-    trpc.pomodoro.finish.mutationOptions({ onSuccess: () => qc.invalidateQueries({ queryKey: trpc.pomodoro.stats.pathKey() }) }),
+    trpc.pomodoro.finish.mutationOptions({
+      onSuccess: (res) => {
+        void qc.invalidateQueries({ queryKey: trpc.pomodoro.stats.pathKey() });
+        if (res.credited.length) {
+          void qc.invalidateQueries({ queryKey: trpc.planner.pathKey() });
+          toast.success(t("credited", { rows: res.credited.join("، ") }));
+        }
+      },
+    }),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [zen, setZen] = useState(false);

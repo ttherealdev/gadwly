@@ -16,6 +16,7 @@ import {
 import { cn, formatDuration } from "@/lib/utils";
 import { CATEGORY_DOT, STATUS_META, type ScheduleItemDTO } from "./constants";
 import { DeleteDialog } from "@/components/common/delete-dialog";
+import { TrackedBadge } from "./tracked-badge";
 
 function StatusPill({
   status,
@@ -95,6 +96,7 @@ export function ScheduleListView({
                   title={item.title}
                 >
                   {item.title}
+                  <TrackedBadge title={item.title} />
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline" className="gap-1.5">
@@ -160,6 +162,7 @@ export function ScheduleListView({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold" title={item.title}>
                   {item.title}
+                  <TrackedBadge title={item.title} />
                 </p>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
                   {td(item.day)}

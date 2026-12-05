@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, Clock, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarClock, Clock, MoreVertical, Pencil, Timer, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -39,6 +39,9 @@ export function RowLabel({
   const locale = useLocale();
   const prayerTime = row.prayer && times ? formatClock(times[row.prayer as PrayerKey], locale) : null;
 
+  const slots = row.schedule ?? [];
+  const sameTime = slots.length > 0 && slots.every((x) => x.startTime === slots[0].startTime && x.endTime === slots[0].endTime);
+  const classTime = slots.length ? (sameTime ? `${slots[0].startTime}–${slots[0].endTime}` : t("linkedDays", { n: slots.length })) : null;
   const sub: string[] = [];
   if (row.cadence === "WEEKLY") sub.push(t("weekly"));
   if (row.kind === "NUMBER" && row.target) sub.push(t("targetShort", { target: row.target, unit: row.unit ?? "" }));
@@ -47,12 +50,24 @@ export function RowLabel({
     <div className="group/label flex min-w-0 items-center gap-1">
       <div className="min-w-0 flex-1">
         <div className={cn("truncate font-semibold", compact ? "text-sm" : "text-sm")}>{row.label}</div>
-        {(prayerTime || sub.length > 0 || (streak ?? 0) > 1) && (
+        {(prayerTime || classTime || row.focusLabel || sub.length > 0 || (streak ?? 0) > 1) && (
           <div className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
             {prayerTime && (
               <span className="inline-flex items-center gap-1 font-semibold text-prayer">
                 <Clock className="size-3" />
                 {prayerTime}
+              </span>
+            )}
+            {classTime && (
+              <span className="inline-flex items-center gap-1 rounded border border-ink bg-secondary px-1 font-black text-night" title={t("linkedHint")}>
+                <CalendarClock className="size-3" />
+                <span dir="ltr">{classTime}</span>
+              </span>
+            )}
+            {row.focusLabel && (
+              <span className="inline-flex items-center gap-0.5 font-bold" title={t("focusLinkedHint")}>
+                <Timer className="size-3" />
+                {row.focusLabel === "*" ? t("focusAuto") : row.focusLabel}
               </span>
             )}
             {sub.length > 0 && <span className="truncate">{sub.join(" · ")}</span>}

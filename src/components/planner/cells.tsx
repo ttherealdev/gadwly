@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -30,23 +30,27 @@ export function PlanCell(props: CellProps) {
 
 function CheckCell({ value, disabled, onChange, size = "md", label, isToday }: CellProps) {
   const on = value === "1";
+  const missed = value === "0"; // e.g. a skipped class, from the attendance prompt
   return (
     <button
       type="button"
       role="checkbox"
-      aria-checked={on}
+      aria-checked={on ? true : missed ? "mixed" : false}
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(on ? null : "1")}
       className={cn(
         "grid place-items-center rounded-md border-2 transition-all disabled:cursor-not-allowed disabled:opacity-25",
         size === "lg" ? "size-11" : "size-9",
-        on
+        missed
+          ? "border-ink bg-destructive text-night"
+          : on
           ? "border-ink bg-success text-night shadow-brutal-sm"
           : cn("border-ink/35 bg-card hover:border-ink hover:bg-success/25", isToday && "border-ink"),
       )}
     >
       {on && <Check className="tick-pop size-5" strokeWidth={3} />}
+      {missed && <X className="size-5" strokeWidth={3} />}
     </button>
   );
 }

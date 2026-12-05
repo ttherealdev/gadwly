@@ -37,6 +37,7 @@ export function TaskDialog({
   const upsert = useMutation(trpc.schedule.upsert.mutationOptions({
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: trpc.schedule.list.queryKey() });
+      void qc.invalidateQueries({ queryKey: trpc.planner.pathKey() });
       onOpenChange(false);
       setErrorMsg(null);
     },
