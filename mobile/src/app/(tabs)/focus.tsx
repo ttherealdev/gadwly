@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AppState, TextInput, View } from "react-native";
+import { AppState, Pressable, TextInput, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
 import Svg, { Circle } from "react-native-svg";
@@ -12,7 +12,11 @@ import { font, useColors } from "~/lib/theme";
 import { cancelFocusEnd, scheduleFocusEnd } from "~/lib/notifications";
 
 type Phase = "focus" | "short" | "long";
-const MIN: Record<Phase, number> = { focus: 25, short: 5, long: 15 };
+const PRESETS: Record<Phase, number>[] = [
+  { focus: 25, short: 5, long: 15 },
+  { focus: 50, short: 10, long: 20 },
+  { focus: 90, short: 15, long: 30 },
+];
 const KEY = "gadwly.focus";
 
 type State = {
@@ -22,6 +26,7 @@ type State = {
   sessionId: string | null;
   cycle: number;
   label: string;
+  preset: number;
 };
 const initial: State = {
   phase: "focus",
@@ -30,6 +35,7 @@ const initial: State = {
   sessionId: null,
   cycle: 0,
   label: "",
+  preset: 0,
 };
 
 function uuid() {
@@ -79,6 +85,7 @@ export default function Focus() {
     };
   }, []);
 
+  const MIN = PRESETS[s.preset] ?? PRESETS[0];
   const total = MIN[s.phase] * 60;
   const left = s.endAt
     ? Math.max(0, Math.ceil((s.endAt - now) / 1000))
@@ -206,7 +213,7 @@ export default function Focus() {
               strokeDashoffset={C * (left / total)}
             />
           </Svg>
-          <Txt weight="bold" size={64} style={mono}>
+          <Txt weight="display" size={72} style={mono}>
             {mm}:{ss}
           </Txt>
           <Txt weight="semibold" color={color}>
@@ -235,15 +242,37 @@ export default function Focus() {
           style={{
             alignSelf: "stretch",
             height: 48,
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: c.input,
+            borderRadius: 8,
+            borderWidth: 2.5,
+            borderColor: c.ink,
             textAlign: "center",
             color: c.text,
             fontFamily: font.medium,
             fontSize: 16,
           }}
         />
+        {!!stats.data?.topLabels.length && (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
+            {stats.data.topLabels.map((l) => (
+              <Pressable
+                key={l.label}
+                onPress={() => setS({ ...s, label: l.label })}
+                style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, borderWidth: 2, borderColor: s.label === l.label ? c.ink : c.ink + "40", backgroundColor: s.label === l.label ? c.secondary : "transparent" }}
+              >
+                <Txt weight="bold" size={12} color={s.label === l.label ? c.night : c.text}>{l.label}</Txt>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {s.endAt == null && s.remaining == null && (
+          <View style={{ alignSelf: "stretch" }}>
+            <Segmented
+              value={String(s.preset)}
+              onChange={(v) => setS({ ...s, preset: Number(v) })}
+              options={PRESETS.map((p, i) => ({ value: String(i), label: `${p.focus}/${p.short}` }))}
+            />
+          </View>
+        )}
         <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
           <Button
             title=""

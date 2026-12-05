@@ -1,6 +1,11 @@
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   Pressable,
+  TextInput,
+  type TextInputProps,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -16,6 +21,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { I18nManager } from "react-native";
 import { BORDER, font, radius, shadowOffset, useColors } from "~/lib/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold" | "display";
@@ -69,7 +77,7 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const pad = {
     paddingTop: insets.top + 12,
-    paddingBottom: insets.bottom + 100,
+    paddingBottom: insets.bottom + 120,
     paddingHorizontal: 18,
   };
   if (!scroll)
@@ -466,3 +474,211 @@ export const mono: TextStyle = {
   fontVariant: ["tabular-nums"],
   writingDirection: "ltr",
 };
+
+/** Big display title row; with `back`, shows a brutal back button (stack screens). */
+export function PageHeader({ title, back, right }: { title: string; back?: boolean; right?: React.ReactNode }) {
+  const c = useColors();
+  const Back = I18nManager.isRTL ? ChevronRight : ChevronLeft;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      {back && (
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} hitSlop={8}>
+          {({ pressed }) => (
+            <BrutalBox shadow={2} r={radius.md} pressed={pressed} style={{ width: 42, height: 42, alignItems: "center", justifyContent: "center" }}>
+              <Back size={24} color={c.text} />
+            </BrutalBox>
+          )}
+        </Pressable>
+      )}
+      <Txt weight="display" size={34} style={{ flex: 1 }} numberOfLines={1}>
+        {title}
+      </Txt>
+      {right}
+    </View>
+  );
+}
+
+/** Bottom sheet modal with brutal frame. */
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+        <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }} onPress={onClose}>
+          <Pressable
+            style={{
+              backgroundColor: c.card,
+              borderTopLeftRadius: 18,
+              borderTopRightRadius: 18,
+              borderWidth: BORDER,
+              borderColor: c.ink,
+              maxHeight: "90%",
+            }}
+          >
+            <View style={{ alignSelf: "center", width: 48, height: 5, borderRadius: 3, backgroundColor: c.ink, opacity: 0.25, marginTop: 10 }} />
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 14 }}>
+              <Txt weight="display" size={26}>
+                {title}
+              </Txt>
+              {children}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+export function Field({ label, style, ...props }: TextInputProps & { label?: string }) {
+  const c = useColors();
+  return (
+    <View style={{ gap: 6 }}>
+      {label ? (
+        <Txt weight="bold" size={13}>
+          {label}
+        </Txt>
+      ) : null}
+      <TextInput
+        placeholderTextColor={c.muted}
+        {...props}
+        style={[
+          {
+            minHeight: 48,
+            borderRadius: radius.md,
+            borderWidth: BORDER,
+            borderColor: c.ink,
+            backgroundColor: c.card,
+            paddingHorizontal: 12,
+            color: c.text,
+            fontFamily: font.medium,
+            fontSize: 16,
+            textAlign: I18nManager.isRTL ? "right" : "left",
+          },
+          props.multiline && { minHeight: 90, paddingTop: 10, textAlignVertical: "top" },
+          style,
+        ]}
+      />
+    </View>
+  );
+}
+
+/** Wrap-around row of selectable chips. */
+export function Chips<T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+}: {
+  value: T | null;
+  onChange: (v: T) => void;
+  options: { value: T; label: string; color?: string }[];
+  label?: string;
+}) {
+  const c = useColors();
+  return (
+    <View style={{ gap: 6 }}>
+      {label ? (
+        <Txt weight="bold" size={13}>
+          {label}
+        </Txt>
+      ) : null}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <Pressable
+              key={o.value}
+              onPress={() => {
+                void Haptics.selectionAsync();
+                onChange(o.value);
+              }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                borderRadius: radius.md,
+                borderWidth: 2,
+                borderColor: on ? c.ink : c.ink + "40",
+                backgroundColor: on ? c.secondary : c.card,
+              }}
+            >
+              {o.color ? <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: c.ink, backgroundColor: o.color }} /> : null}
+              <Txt weight="bold" size={13} color={on ? c.night : c.text}>
+                {o.label}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Tappable row inside a Card (icon · title · hint · chevron). */
+export function ListRow({
+  icon,
+  title,
+  hint,
+  onPress,
+  right,
+  first,
+}: {
+  icon?: React.ReactNode;
+  title: string;
+  hint?: string;
+  onPress?: () => void;
+  right?: React.ReactNode;
+  first?: boolean;
+}) {
+  const c = useColors();
+  const Chevron = I18nManager.isRTL ? ChevronLeft : ChevronRight;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingVertical: 12,
+        borderTopWidth: first ? 0 : 1.5,
+        borderTopColor: c.ink + "22",
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      {icon}
+      <View style={{ flex: 1 }}>
+        <Txt weight="bold">{title}</Txt>
+        {hint ? (
+          <Txt size={12} muted>
+            {hint}
+          </Txt>
+        ) : null}
+      </View>
+      {right ?? (onPress ? <Chevron size={18} color={c.muted} /> : null)}
+    </Pressable>
+  );
+}
+
+/** Square icon badge used in lists (ink outline, flat color). */
+export function IconBadge({ children, bg }: { children: React.ReactNode; bg: string }) {
+  const c = useColors();
+  return (
+    <View style={{ width: 40, height: 40, borderRadius: radius.md, borderWidth: 2, borderColor: c.ink, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
+      {children}
+    </View>
+  );
+}
