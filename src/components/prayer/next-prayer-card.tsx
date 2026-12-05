@@ -19,7 +19,7 @@ export function NextPrayerChip() {
   return (
     <Link
       href="/gadwly/prayer"
-      className="flex h-8 items-center gap-1.5 rounded-full bg-prayer-soft px-3 text-xs font-bold text-prayer"
+      className="flex h-9 items-center gap-1.5 rounded-md border-2 border-ink bg-prayer px-2.5 text-xs font-black text-white shadow-brutal-sm"
     >
       <MoonStar className="size-3.5" />
       {tp(next.key)}
@@ -39,7 +39,7 @@ export function NextPrayerCard({ compact }: { compact?: boolean }) {
   const { next, now, settings, loading, cityLabel } = usePrayer();
   const [open, setOpen] = useState(false);
 
-  if (!mounted || loading) return <div className={cn("h-24 animate-pulse rounded-2xl bg-muted", compact && "h-20")} />;
+  if (!mounted || loading) return <div className={cn("h-28 animate-pulse rounded-xl bg-muted", compact && "h-24")} />;
 
   if (!settings) {
     return (
@@ -47,7 +47,7 @@ export function NextPrayerCard({ compact }: { compact?: boolean }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-prayer/40 bg-prayer-soft/60 p-3 text-start text-sm text-prayer transition-colors hover:bg-prayer-soft"
+          className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-ink bg-prayer-soft p-3 text-start text-sm font-bold transition-colors hover:bg-secondary"
         >
           <MapPin className="size-5 shrink-0" />
           <span className="font-semibold">{t("setLocation")}</span>
@@ -60,15 +60,15 @@ export function NextPrayerCard({ compact }: { compact?: boolean }) {
   return (
     <Link
       href="/gadwly/prayer"
-      className="relative block overflow-hidden rounded-2xl bg-gradient-to-br from-prayer to-[oklch(0.5_0.11_200)] p-4 text-white shadow-sm"
+      className="relative block overflow-hidden rounded-xl border-[2.5px] border-ink bg-prayer p-4 text-white shadow-brutal brutal-press"
     >
-      <MoonStar className="absolute -end-3 -top-3 size-20 opacity-15" aria-hidden />
-      <div className="text-xs opacity-85">{t("next")}</div>
+      <MoonStar className="absolute -end-3 -top-3 size-20 opacity-20" aria-hidden />
+      <div className="inline-block rounded border-2 border-ink bg-white px-1.5 text-[11px] font-black text-night">{t("next")}</div>
       <div className="mt-0.5 flex items-baseline justify-between gap-2">
-        <span className="text-lg font-extrabold">{tp(next!.key)}</span>
+        <span className="font-display text-3xl">{tp(next!.key)}</span>
         <span className="text-sm opacity-90">{formatClock(next!.at, locale)}</span>
       </div>
-      <div className="tabular mt-1 font-mono text-2xl font-bold tracking-wide" dir="ltr">
+      <div className="tabular mt-1 inline-block rounded-md border-2 border-ink bg-night px-2 font-mono text-2xl font-bold tracking-wide text-secondary" dir="ltr">
         {formatCountdown(next!.at.getTime() - now.getTime())}
       </div>
       {!compact && cityLabel && (

@@ -10,9 +10,9 @@ export function Greeting({ name }: { name: string }) {
   const h = now.getHours();
   const part = !mounted ? "day" : h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t(`greet.${part}`, { name })}</h1>
-      <p className="mt-1.5 text-muted-foreground">{t("subtitle")}</p>
+    <div className="mb-8">
+      <h1 className="font-display text-4xl leading-tight sm:text-6xl">{t(`greet.${part}`, { name })}</h1>
+      <p className="mt-2 font-semibold text-muted-foreground">{t("subtitle")}</p>
     </div>
   );
 }

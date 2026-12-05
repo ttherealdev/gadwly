@@ -47,7 +47,7 @@ export function WeekGrid({ plan, week, today, prayer, onSet, onEditRow, onDelete
   }, [prayer, refMs]);
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+    <div className="overflow-x-auto rounded-xl border-[2.5px] border-ink bg-card shadow-brutal">
       <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
         <thead>
           <tr>
@@ -59,8 +59,8 @@ export function WeekGrid({ plan, week, today, prayer, onSet, onEditRow, onDelete
               const isToday = slot === today;
               return (
                 <th key={slot} className="border-b border-border px-1 py-2 text-center">
-                  <div className={cn("mx-auto w-14 rounded-xl py-1", isToday && "bg-primary text-primary-foreground")}>
-                    <div className="text-xs font-bold">{fmtDay.format(d)}</div>
+                  <div className={cn("mx-auto w-14 rounded-md border-2 border-transparent py-1", isToday && "border-ink bg-secondary text-night shadow-brutal-sm")}>
+                    <div className="text-xs font-black">{fmtDay.format(d)}</div>
                     <div className={cn("text-[11px]", isToday ? "opacity-85" : "text-muted-foreground")}>{fmtDate.format(d)}</div>
                   </div>
                 </th>
@@ -75,12 +75,12 @@ export function WeekGrid({ plan, week, today, prayer, onSet, onEditRow, onDelete
             return (
               <GroupRows key={group}>
                 <tr>
-                  <td colSpan={9} className="sticky start-0 border-b border-border bg-muted/40 px-4 py-2">
+                  <td colSpan={9} className="sticky start-0 border-y-2 border-ink bg-muted px-4 py-2">
                     <div className="flex items-center gap-2">
                       <span className={cn("grid size-6 place-items-center rounded-lg", GROUP_TINT[group])}>
                         <Icon className="size-3.5" />
                       </span>
-                      <span className="text-xs font-bold">{tg(group)}</span>
+                      <span className="text-sm font-black">{tg(group)}</span>
                       <button
                         type="button"
                         onClick={() => onAddRow(group)}
@@ -130,7 +130,7 @@ export function WeekGrid({ plan, week, today, prayer, onSet, onEditRow, onDelete
                         </td>
                       ) : (
                         days.map((slot, i) => (
-                          <td key={slot} className={cn("border-b border-border/60 px-1 py-2 text-center", slot === today && "bg-primary/[0.04]")}>
+                          <td key={slot} className={cn("border-b border-border/60 px-1 py-2 text-center", slot === today && "bg-secondary/25")}>
                             <div className="flex justify-center">
                               <PlanCell
                                 kind={row.kind}
@@ -150,7 +150,7 @@ export function WeekGrid({ plan, week, today, prayer, onSet, onEditRow, onDelete
                         <span
                           className={cn(
                             "tabular text-xs font-bold",
-                            filledCount >= dueCount && dueCount > 0 ? "text-success" : "text-muted-foreground",
+                            filledCount >= dueCount && dueCount > 0 ? "rounded border-2 border-ink bg-success px-1 text-night" : "text-muted-foreground",
                           )}
                         >
                           {filledCount}/{dueCount}

@@ -64,11 +64,11 @@ export function PlanList() {
           {Array.from({ length: 3 }, (_, i) => <div key={i} className="h-48 animate-pulse rounded-2xl bg-muted" />)}
         </div>
       ) : !plans?.length ? (
-        <div className="grid place-items-center rounded-3xl border-2 border-dashed border-border px-6 py-16 text-center">
-          <div className="grid size-16 place-items-center rounded-3xl bg-primary/10 text-primary">
+        <div className="grid place-items-center rounded-xl border-[2.5px] border-dashed border-ink/40 border-border px-6 py-16 text-center">
+          <div className="grid size-16 place-items-center rounded-xl border-2 border-ink bg-primary text-primary-foreground shadow-brutal-sm">
             <ListChecks className="size-8" />
           </div>
-          <h2 className="mt-5 text-xl font-extrabold">{archived ? t("noArchived") : t("emptyTitle")}</h2>
+          <h2 className="mt-5 text-3xl">{archived ? t("noArchived") : t("emptyTitle")}</h2>
           {!archived && (
             <>
               <p className="mt-2 max-w-md text-muted-foreground">{t("emptyDesc")}</p>
@@ -90,13 +90,13 @@ export function PlanList() {
               <Link
                 key={p.id}
                 href={`/gadwly/planner/${p.id}`}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-xl border-[2.5px] border-ink bg-card p-5 pt-7 shadow-brutal transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-brutal-lg"
               >
-                <div className={cn("absolute inset-x-0 top-0 h-1", color.bg)} />
+                <div className={cn("absolute inset-x-0 top-0 h-3 border-b-2 border-ink", color.bg)} />
                 <div className="flex items-start gap-3">
-                  <div className={cn("grid size-12 shrink-0 place-items-center rounded-2xl text-2xl", color.soft)}>{p.emoji ?? "📚"}</div>
+                  <div className={cn("grid size-12 shrink-0 place-items-center rounded-lg border-2 border-ink text-2xl shadow-brutal-sm", color.soft)}>{p.emoji ?? "📚"}</div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-lg font-bold">{p.title}</h3>
+                    <h3 className="truncate text-xl font-black">{p.title}</h3>
                     <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                       <CalendarDays className="size-3.5" />
                       {fmt.format(dateOfSlot(p.startDate, 0))} – {fmt.format(dateOfSlot(p.startDate, p.weeks * 7 - 1))}

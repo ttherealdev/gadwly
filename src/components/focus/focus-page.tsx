@@ -128,15 +128,17 @@ export function FocusPage() {
   const dial = (
     <div className="relative grid place-items-center">
       <svg viewBox="0 0 300 300" className={cn("size-72 -rotate-90 sm:size-80", PHASE_COLOR[timer.phase])}>
-        <circle cx="150" cy="150" r={R} fill="none" stroke="currentColor" strokeOpacity={0.1} strokeWidth="14" />
+        <circle cx="150" cy="150" r={R + 9} fill="none" stroke="var(--ink)" strokeWidth="3" />
+        <circle cx="150" cy="150" r={R - 9} fill="none" stroke="var(--ink)" strokeWidth="3" />
+        <circle cx="150" cy="150" r={R} fill="none" stroke="currentColor" strokeOpacity={0.15} strokeWidth="15" />
         <circle
           cx="150"
           cy="150"
           r={R}
           fill="none"
           stroke="currentColor"
-          strokeWidth="14"
-          strokeLinecap="round"
+          strokeWidth="15"
+          strokeLinecap="butt"
           strokeDasharray={C}
           strokeDashoffset={C * (1 - progress)}
           className="transition-[stroke-dashoffset] duration-300"
@@ -144,13 +146,13 @@ export function FocusPage() {
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div className="tabular font-mono text-6xl font-bold tracking-tight sm:text-7xl" dir="ltr">
+          <div className="tabular font-display text-7xl sm:text-8xl" dir="ltr">
             {fmt(timer.secondsLeft)}
           </div>
-          <div className={cn("mt-2 text-sm font-bold", PHASE_COLOR[timer.phase])}>{t(`phases.${timer.phase}`)}</div>
+          <div className="mt-2 inline-block rounded-md border-2 border-ink bg-secondary px-2 text-sm font-black text-night">{t(`phases.${timer.phase}`)}</div>
           <div className="mt-3 flex justify-center gap-1.5" aria-label={t("cycle", { n: timer.cycle, total: timer.settings.longEvery })}>
             {Array.from({ length: timer.settings.longEvery }, (_, i) => (
-              <span key={i} className={cn("size-2 rounded-full", i < timer.cycle ? "bg-primary" : "bg-muted-foreground/25")} />
+              <span key={i} className={cn("size-3 rounded-full border-2 border-ink", i < timer.cycle ? "bg-primary" : "bg-card")} />
             ))}
           </div>
         </div>
@@ -160,18 +162,18 @@ export function FocusPage() {
 
   const controls = (
     <div className="flex items-center justify-center gap-3">
-      <Button variant="outline" size="icon" className="size-12 rounded-2xl" onClick={timer.reset} aria-label={t("reset")}>
+      <Button variant="outline" size="icon" className="size-12" onClick={timer.reset} aria-label={t("reset")}>
         <RotateCcw className="size-5" />
       </Button>
       <Button
         variant={timer.phase === "focus" ? "default" : timer.phase === "short" ? "success" : "prayer"}
         onClick={toggle}
-        className="h-14 min-w-40 rounded-2xl text-lg"
+        className="h-14 min-w-44 text-lg shadow-brutal"
       >
         {timer.running ? <Pause className="size-6" /> : <Play className="size-6" />}
         {timer.running ? t("pause") : timer.paused ? t("resume") : t("start")}
       </Button>
-      <Button variant="outline" size="icon" className="size-12 rounded-2xl" onClick={timer.skip} aria-label={t("skip")}>
+      <Button variant="outline" size="icon" className="size-12" onClick={timer.skip} aria-label={t("skip")}>
         <SkipForward className="size-5 rtl:rotate-180" />
       </Button>
     </div>
@@ -213,7 +215,7 @@ export function FocusPage() {
                 onChange={(e) => timer.setLabel(e.target.value)}
                 placeholder={t("labelPlaceholder")}
                 maxLength={80}
-                className="h-12 rounded-2xl text-center text-base"
+                className="h-12 text-center text-base"
                 aria-label={t("label")}
               />
               {!!stats?.topLabels.length && (
@@ -224,8 +226,8 @@ export function FocusPage() {
                       type="button"
                       onClick={() => timer.setLabel(l.label)}
                       className={cn(
-                        "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-                        timer.label === l.label ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted",
+                        "rounded-md border-2 px-3 py-1 text-xs font-black transition-colors",
+                        timer.label === l.label ? "border-ink bg-secondary shadow-brutal-sm" : "border-ink/30 bg-card hover:border-ink",
                       )}
                     >
                       {l.label}
@@ -245,7 +247,7 @@ export function FocusPage() {
               <CardTitle>{t("today")}</CardTitle>
             </CardHeader>
             <CardContent className="flex items-center gap-5">
-              <ProgressRing value={todayMin / goal} size={96} stroke={9} className="text-primary">
+              <ProgressRing value={todayMin / goal} size={96} stroke={11} className="text-primary">
                 <div className="text-center leading-tight">
                   <div className="tabular text-xl font-extrabold">{Math.round((todayMin / goal) * 100)}%</div>
                   <div className="text-[10px] text-muted-foreground">{t("ofGoal")}</div>
@@ -283,8 +285,8 @@ export function FocusPage() {
                         sounds.toggle(name);
                       }}
                       className={cn(
-                        "flex w-28 shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors",
-                        on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground",
+                        "flex w-28 shrink-0 items-center gap-2 rounded-md border-2 px-3 py-2 text-sm font-black transition-colors",
+                        on ? "border-ink bg-primary text-night shadow-brutal-sm" : "border-ink/30 bg-card text-muted-foreground hover:border-ink",
                       )}
                     >
                       <Icon className="size-4" />
@@ -294,7 +296,7 @@ export function FocusPage() {
                       value={sounds.volume[name]}
                       onValueChange={(v) => sounds.setVolume(name, v)}
                       disabled={!on}
-                      className="text-primary"
+                      className="text-night"
                       aria-label={t(`soundNames.${name}`)}
                     />
                   </div>

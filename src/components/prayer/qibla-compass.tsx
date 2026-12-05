@@ -41,11 +41,11 @@ export function QiblaCompass({ latitude, longitude }: { latitude: number; longit
   return (
     <div className="flex flex-col items-center">
       <div className="relative size-52">
-        <div className="absolute inset-0 rounded-full border-4 border-border bg-gradient-to-b from-card to-muted shadow-inner transition-transform duration-300" style={{ transform: `rotate(${dial}deg)` }}>
+        <div className="absolute inset-0 rounded-full border-[3px] border-ink bg-card shadow-brutal transition-transform duration-300" style={{ transform: `rotate(${dial}deg)` }}>
           {["N", "E", "S", "W"].map((d, i) => (
             <span
               key={d}
-              className="absolute left-1/2 top-1/2 text-xs font-bold text-muted-foreground"
+              className="absolute left-1/2 top-1/2 text-xs font-black"
               style={{ transform: `translate(-50%,-50%) rotate(${i * 90}deg) translateY(-88px) rotate(${-i * 90}deg)` }}
             >
               {d}

@@ -49,12 +49,12 @@ export function TodayChecklist() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <ListChecks className="size-5 text-primary" />
+          <ListChecks className="size-5" />
           {t("todayPlan")}
         </CardTitle>
         {rows.length > 0 && (
           <div className="flex items-center gap-2 text-sm">
-            <span className="tabular font-bold">{done}/{rows.length}</span>
+            <span className="tabular rounded-md border-2 border-ink bg-secondary px-2 font-black">{done}/{rows.length}</span>
             <ProgressRing value={done / rows.length} size={28} stroke={4} className="text-success" />
           </div>
         )}
@@ -63,7 +63,7 @@ export function TodayChecklist() {
         {isLoading ? (
           <div className="space-y-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-12 animate-pulse rounded-xl bg-muted" />)}</div>
         ) : rows.length === 0 ? (
-          <div className="rounded-2xl bg-muted/50 p-6 text-center">
+          <div className="rounded-lg border-2 border-dashed border-ink/40 p-6 text-center">
             <p className="text-sm text-muted-foreground">{data?.length ? t("nothingToday") : t("noPlans")}</p>
             <Link href="/gadwly/planner" className={cn(buttonVariants({ size: "sm" }), "mt-3")}>
               <Plus /> {data?.length ? t("openPlanner") : t("createPlan")}
@@ -74,12 +74,12 @@ export function TodayChecklist() {
             {rows.map((r) => {
               const filled = isFilled(r.kind, r.value, r.target);
               return (
-                <li key={`${r.plan.id}:${r.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-muted/50">
+                <li key={`${r.plan.id}:${r.id}`} className="flex items-center gap-3 border-b-2 border-ink/10 px-1 py-2.5 last:border-0">
                   <div className="min-w-0 flex-1">
-                    <div className={cn("truncate text-sm font-semibold", filled && "text-muted-foreground line-through decoration-success/60")}>{r.label}</div>
+                    <div className={cn("truncate text-sm font-semibold", filled && "text-muted-foreground line-through decoration-2")}>{r.label}</div>
                     <div className="truncate text-[11px] text-muted-foreground">
                       {r.plan.emoji} {r.plan.title}
-                      {r.prayer && times && <span className="ms-1.5 font-semibold text-prayer">· {formatClock(times[r.prayer as PrayerKey], locale)}</span>}
+                      {r.prayer && times && <span className="ms-1.5 font-black text-prayer">· {formatClock(times[r.prayer as PrayerKey], locale)}</span>}
                     </div>
                   </div>
                   <div className={cn(r.kind === "TEXT" && "w-32")}>
@@ -98,7 +98,7 @@ export function TodayChecklist() {
           </ul>
         )}
         {rows.length > 0 && (
-          <Link href="/gadwly/planner" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+          <Link href="/gadwly/planner" className="mt-3 inline-flex items-center gap-1 text-sm font-black underline decoration-2 underline-offset-4 hover:decoration-primary">
             {t("openPlanner")} <ArrowLeft className="size-4 ltr:rotate-180" />
           </Link>
         )}

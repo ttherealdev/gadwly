@@ -66,9 +66,9 @@ export function DayList({
               type="button"
               onClick={() => onDayChange(i)}
               className={cn(
-                "relative flex flex-col items-center rounded-2xl py-2 transition-colors",
-                active ? "bg-primary text-primary-foreground shadow-sm" : "bg-card text-foreground",
-                s === today && !active && "ring-2 ring-primary/40",
+                "relative flex flex-col items-center rounded-lg border-2 py-2 transition-colors",
+                active ? "border-ink bg-ink text-background shadow-brutal-sm" : "border-ink/25 bg-card text-foreground",
+                s === today && !active && "border-ink bg-secondary",
               )}
             >
               <span className={cn("text-[11px]", active ? "opacity-85" : "text-muted-foreground")}>{fmtDay.format(d)}</span>
@@ -84,12 +84,12 @@ export function DayList({
       {groups.map(({ group, rows }) => {
         const Icon = GROUP_ICON[group];
         return (
-          <section key={group} className="rounded-2xl border border-border bg-card shadow-card">
-            <header className="flex items-center gap-2 border-b border-border px-4 py-2.5">
+          <section key={group} className="rounded-xl border-[2.5px] border-ink bg-card shadow-brutal">
+            <header className="flex items-center gap-2 border-b-2 border-ink bg-muted px-4 py-2.5">
               <span className={cn("grid size-6 place-items-center rounded-lg", GROUP_TINT[group])}>
                 <Icon className="size-3.5" />
               </span>
-              <span className="text-sm font-bold">{tg(group)}</span>
+              <span className="text-sm font-black">{tg(group)}</span>
             </header>
             <ul className="divide-y divide-border/60">
               {rows.map((row) => {

@@ -12,10 +12,10 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex flex-wrap items-end justify-between gap-4", className)}>
+    <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-4", className)}>
       <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">{description}</p>}
+        <h1 className="font-display text-4xl leading-tight sm:text-5xl">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-sm font-semibold text-muted-foreground sm:text-base">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

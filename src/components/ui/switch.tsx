@@ -7,12 +7,12 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-input transition-colors data-[checked]:bg-primary",
+        "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-ink bg-muted transition-colors data-[checked]:bg-success",
         className
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="pointer-events-none block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform translate-x-0.5 data-[checked]:translate-x-[18px] rtl:data-[checked]:-translate-x-[18px]" />
+      <SwitchPrimitive.Thumb className="pointer-events-none block h-4 w-4 rounded-full border-2 border-ink bg-white transition-transform translate-x-0.5 rtl:-translate-x-0.5 data-[checked]:translate-x-[22px] rtl:data-[checked]:-translate-x-[22px]" />
     </SwitchPrimitive.Root>
   );
 }

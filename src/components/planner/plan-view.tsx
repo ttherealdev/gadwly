@@ -156,9 +156,9 @@ export function PlanView({ id }: { id: string }) {
         <Link href="/gadwly/planner" className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "mt-1")} aria-label={t("backToPlans")}>
           <ChevronRight className="size-5 ltr:rotate-180" />
         </Link>
-        <div className={cn("grid size-14 shrink-0 place-items-center rounded-2xl text-3xl", color.soft)}>{plan.emoji ?? "📚"}</div>
+        <div className={cn("grid size-14 shrink-0 place-items-center rounded-lg border-[2.5px] border-ink text-3xl shadow-brutal-sm", color.soft)}>{plan.emoji ?? "📚"}</div>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-extrabold sm:text-3xl">{plan.title}</h1>
+          <h1 className="truncate text-4xl sm:text-5xl">{plan.title}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1"><CalendarDays className="size-4" />{fmt.format(start)} – {fmt.format(end)}</span>
             <span>{t("weeksCount", { n: plan.weeks })}</span>
@@ -211,18 +211,18 @@ export function PlanView({ id }: { id: string }) {
                 type="button"
                 onClick={() => { setWeek(i); setDay(null); if (v === "overview") setView(isPhone ? "day" : "week"); }}
                 className={cn(
-                  "min-w-[6.5rem] shrink-0 rounded-2xl border px-3 py-2 text-start transition-colors",
-                  active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card hover:border-primary/40",
+                  "min-w-[6.5rem] shrink-0 rounded-lg border-2 border-ink px-3 py-2 text-start transition-[transform,box-shadow,background-color]",
+                  active ? "bg-ink text-background shadow-brutal-sm" : "bg-card hover:-translate-y-0.5 hover:bg-secondary hover:shadow-brutal-sm",
                 )}
               >
-                <div className="flex items-center justify-between gap-2 text-sm font-bold">
+                <div className="flex items-center justify-between gap-2 text-sm font-black">
                   {t("weekN", { n: i + 1 })}
-                  {isCurrent && <span className={cn("size-2 rounded-full", active ? "bg-white" : "bg-primary")} />}
+                  {isCurrent && <span className={cn("size-2.5 rounded-full border-2 border-ink", active ? "bg-secondary" : "bg-primary")} />}
                 </div>
                 <ProgressBar
                   value={p.total ? p.done / p.total : 0}
-                  className={cn("mt-1.5 h-1", active && "bg-white/25")}
-                  barClassName={active ? "bg-white" : "bg-success"}
+                  className={cn("mt-1.5 h-2.5", active && "border-background bg-ink")}
+                  barClassName={active ? "bg-secondary" : "bg-success"}
                 />
               </button>
             );
@@ -330,7 +330,7 @@ export function PlanView({ id }: { id: string }) {
 function EmptyRows({ onAdd, onPrayers }: { onAdd: () => void; onPrayers: () => void }) {
   const t = useTranslations("planner");
   return (
-    <div className="rounded-2xl border-2 border-dashed border-border p-10 text-center">
+    <div className="rounded-xl border-[2.5px] border-dashed border-ink/40 p-10 text-center">
       <p className="font-bold">{t("emptyRowsTitle")}</p>
       <p className="mt-1 text-sm text-muted-foreground">{t("emptyRowsDesc")}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">

@@ -117,10 +117,10 @@ export function LocationDialog({ open, onOpenChange }: { open: boolean; onOpenCh
                 type="button"
                 onClick={() => pick(c.id)}
                 disabled={update.isPending}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition-colors hover:bg-muted"
+                className="flex w-full items-center gap-3 rounded-md border-2 border-transparent px-3 py-2.5 text-start text-sm transition-colors hover:border-ink hover:bg-secondary"
               >
                 <MapPin className="size-4 text-prayer" />
-                <span className="font-semibold">{c[locale]}</span>
+                <span className="font-black">{c[locale]}</span>
                 <span className="ms-auto text-xs text-muted-foreground">{locale === "ar" ? c.en : c.ar}</span>
               </button>
             </li>

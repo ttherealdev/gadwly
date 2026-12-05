@@ -40,7 +40,7 @@ export function GoogleLoginButton({ callbackURL, initialError = false, labels }:
       <Button
         variant="outline"
         size="lg"
-        className="h-13 w-full gap-3 rounded-2xl text-base shadow-sm hover:border-primary/40"
+        className="h-14 w-full gap-3 text-base shadow-brutal"
         onClick={handleClick}
         disabled={pending}
         aria-busy={pending}
@@ -49,7 +49,7 @@ export function GoogleLoginButton({ callbackURL, initialError = false, labels }:
         {pending ? labels.pending : labels.idle}
       </Button>
       {failed && (
-        <p role="alert" className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="mt-3 rounded-md border-2 border-ink bg-destructive px-3 py-2 text-sm font-bold text-night">
           {labels.error}
         </p>
       )}

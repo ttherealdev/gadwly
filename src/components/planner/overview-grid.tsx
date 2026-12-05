@@ -30,7 +30,7 @@ export function OverviewGrid({
   const currentWeek = Math.floor(today / 7);
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+    <div className="overflow-x-auto rounded-xl border-[2.5px] border-ink bg-card shadow-brutal">
       <table className="w-full border-separate border-spacing-0 text-sm" style={{ minWidth: 260 + plan.weeks * 84 }}>
         <thead>
           <tr>
@@ -44,7 +44,7 @@ export function OverviewGrid({
                   onClick={() => onOpenWeek(w)}
                   className={cn(
                     "mx-auto block w-[4.5rem] rounded-xl py-1.5 text-xs font-bold transition-colors hover:bg-muted",
-                    w === currentWeek && "bg-primary text-primary-foreground hover:bg-primary/90",
+                    w === currentWeek && "border-2 border-ink bg-secondary text-night shadow-brutal-sm",
                   )}
                 >
                   {t("weekN", { n: w + 1 })}
@@ -58,7 +58,7 @@ export function OverviewGrid({
             const Icon = GROUP_ICON[group];
             return [
               <tr key={`g-${group}`}>
-                <td colSpan={plan.weeks + 1} className="sticky start-0 border-b border-border bg-muted/40 px-4 py-2">
+                <td colSpan={plan.weeks + 1} className="sticky start-0 border-y-2 border-ink bg-muted px-4 py-2">
                   <span className="flex items-center gap-2 text-xs font-bold">
                     <span className={cn("grid size-6 place-items-center rounded-lg", GROUP_TINT[group])}>
                       <Icon className="size-3.5" />
@@ -107,16 +107,16 @@ export function OverviewGrid({
                             type="button"
                             onClick={() => onOpenWeek(w)}
                             className={cn(
-                              "tabular mx-auto grid h-9 w-[4.5rem] place-items-center rounded-xl text-xs font-bold transition-transform hover:scale-105",
+                              "tabular mx-auto grid h-9 w-[4.5rem] place-items-center rounded-md border-2 text-xs font-black transition-transform hover:-translate-y-0.5",
                               future
-                                ? "border border-dashed border-border text-muted-foreground"
+                                ? "border-dashed border-ink/30 text-muted-foreground"
                                 : ratio >= 1
-                                  ? "bg-success text-success-foreground"
+                                  ? "border-ink bg-success text-night shadow-brutal-sm"
                                   : ratio >= 0.6
-                                    ? "bg-success/45 text-foreground"
+                                    ? "border-ink bg-success/50 text-night"
                                     : ratio > 0
-                                      ? "bg-warning/35 text-foreground"
-                                      : "bg-muted text-muted-foreground",
+                                      ? "border-ink bg-secondary text-night"
+                                      : "border-ink bg-destructive/30 text-night",
                             )}
                           >
                             {done}/{due}

@@ -39,15 +39,15 @@ export function PrayerPage() {
     });
   }, [settings]);
 
-  if (!mounted || loading) return <div className="h-96 animate-pulse rounded-3xl bg-muted" />;
+  if (!mounted || loading) return <div className="h-96 animate-pulse rounded-xl bg-muted" />;
 
   if (!settings) {
     return (
       <>
         <PageHeader title={t("title")} description={t("subtitle")} />
-        <div className="grid place-items-center rounded-3xl border-2 border-dashed border-prayer/40 bg-prayer-soft/40 px-6 py-16 text-center">
-          <div className="grid size-16 place-items-center rounded-3xl bg-prayer text-white"><MapPin className="size-8" /></div>
-          <h2 className="mt-5 text-xl font-extrabold">{t("needLocationTitle")}</h2>
+        <div className="grid place-items-center rounded-xl border-[2.5px] border-dashed border-ink/40 border-prayer/40 bg-prayer-soft/40 px-6 py-16 text-center">
+          <div className="grid size-16 place-items-center rounded-xl border-2 border-ink bg-prayer text-white shadow-brutal-sm"><MapPin className="size-8" /></div>
+          <h2 className="mt-5 text-3xl">{t("needLocationTitle")}</h2>
           <p className="mt-2 max-w-md text-muted-foreground">{t("needLocationDesc")}</p>
           <Button variant="prayer" size="lg" className="mt-6" onClick={() => setLocOpen(true)}>
             <MapPin /> {t("setLocation")}
@@ -75,19 +75,19 @@ export function PrayerPage() {
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-prayer via-[oklch(0.52_0.11_195)] to-[oklch(0.42_0.1_240)] p-6 text-white shadow-lg sm:p-8">
+        <div className="relative overflow-hidden rounded-xl border-[2.5px] border-ink bg-prayer p-6 text-white shadow-brutal-lg sm:p-8">
           <MoonStar className="absolute -end-6 -top-6 size-48 opacity-10" aria-hidden />
           <div className="relative">
-            <div className="text-sm opacity-85">{current ? t("currentIs", { prayer: tp(current) }) : t("next")}</div>
-            <div className="mt-2 text-4xl font-extrabold sm:text-5xl">{tp(next!.key)}</div>
+            <div className="inline-block rounded-md border-2 border-ink bg-white px-2 py-0.5 text-sm font-black text-night">{current ? t("currentIs", { prayer: tp(current) }) : t("next")}</div>
+            <div className="mt-3 font-display text-6xl sm:text-7xl">{tp(next!.key)}</div>
             <div className="mt-1 text-lg opacity-90">{formatClock(next!.at, locale)}</div>
-            <div className="tabular mt-6 font-mono text-5xl font-bold tracking-wider sm:text-6xl" dir="ltr">
+            <div className="tabular mt-5 inline-block rounded-lg border-[2.5px] border-ink bg-night px-4 py-1 font-mono text-5xl font-bold tracking-wider text-secondary shadow-brutal-sm sm:text-6xl" dir="ltr">
               {formatCountdown(next!.at.getTime() - now.getTime())}
             </div>
             <div className="mt-1 text-sm opacity-80">{t("remaining")}</div>
             <div className="mt-6 flex flex-wrap gap-2">
               <Button
-                className="bg-white/15 text-white hover:bg-white/25"
+                variant="secondary"
                 onClick={() => (playing ? stopAdhan() : void playAdhan())}
               >
                 {playing ? <Pause /> : <Play />}
@@ -122,7 +122,7 @@ export function PrayerPage() {
               </thead>
               <tbody>
                 {week.map(({ date, times: tt }, i) => (
-                  <tr key={i} className={cn("border-t border-border/60", i === 0 && "font-bold text-prayer")}>
+                  <tr key={i} className={cn("border-t-2 border-ink/10", i === 0 && "bg-secondary font-black")}>
                     <td className="py-2.5">{i === 0 ? t("todayShort") : fmtDay.format(date)}</td>
                     {PRAYERS.map((p) => <td key={p} className="tabular py-2.5 text-center">{formatClock(tt[p], locale)}</td>)}
                   </tr>

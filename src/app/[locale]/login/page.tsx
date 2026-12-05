@@ -50,31 +50,31 @@ async function LoginContent({ params, searchParams }: Props) {
   return (
     <main className="relative grid min-h-dvh lg:grid-cols-2">
       {/* Brand side */}
-      <section className="relative isolate hidden overflow-hidden bg-[#4263eb] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(255,255,255,0.18),transparent_45%),radial-gradient(circle_at_90%_90%,rgba(47,179,128,0.35),transparent_40%)]" />
+      <section className="relative isolate hidden overflow-hidden border-s-[3px] border-ink bg-primary p-12 text-night lg:flex lg:flex-col lg:justify-between">
+        <div aria-hidden className="absolute inset-0 -z-10 [background-image:radial-gradient(var(--ink)_1.2px,transparent_1.2px)] [background-size:22px_22px] opacity-15" />
         <div className="flex items-center gap-3">
-          <LogoMark className="size-11 rounded-2xl ring-2 ring-white/30" />
-          <span className="text-xl font-extrabold">{t("brand")}</span>
+          <LogoMark className="size-12 rounded-lg border-[2.5px] border-ink shadow-brutal-sm" />
+          <span className="font-display text-3xl">{t("brand")}</span>
         </div>
 
         <div className="max-w-lg">
-          <h2 className="text-5xl font-extrabold leading-[1.25]">{t("heroTitle")}</h2>
-          <p className="mt-5 text-lg leading-8 text-white/80">{t("heroDescription")}</p>
+          <h2 className="text-6xl leading-[1.2]">{t("heroTitle")}</h2>
+          <p className="mt-5 text-lg font-bold leading-8 text-night/80">{t("heroDescription")}</p>
 
           {/* Mini planner preview */}
-          <div className="mt-10 rounded-3xl bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-sm">
-            <div className="mb-3 flex justify-between text-xs text-white/70">
+          <div className="mt-10 rounded-xl border-[2.5px] border-ink bg-card p-5 shadow-brutal-lg">
+            <div className="mb-3 flex justify-between text-xs font-black text-muted-foreground">
               <span>{t("previewWeek")}</span>
               <span dir="ltr">5 / 7</span>
             </div>
             {[t("previewFajr"), t("previewStudy"), t("previewQuran")].map((label, r) => (
               <div key={label} className="flex items-center gap-3 py-1.5">
-                <span className="w-28 truncate text-sm font-semibold">{label}</span>
+                <span className="w-28 truncate text-sm font-black">{label}</span>
                 <div className="flex flex-1 justify-between">
                   {Array.from({ length: 7 }, (_, i) => (
                     <span
                       key={i}
-                      className={`grid size-7 place-items-center rounded-lg ${(i + r) % 4 !== 3 && i < 5 ? "bg-[#2fb380]" : "bg-white/15"}`}
+                      className={`grid size-7 place-items-center rounded-md border-2 border-ink ${(i + r) % 4 !== 3 && i < 5 ? "bg-success" : "bg-card"}`}
                     >
                       {(i + r) % 4 !== 3 && i < 5 && <Check className="size-4" strokeWidth={3} />}
                     </span>
@@ -85,9 +85,9 @@ async function LoginContent({ params, searchParams }: Props) {
           </div>
         </div>
 
-        <ul className="flex gap-6 text-sm text-white/85">
+        <ul className="flex flex-wrap gap-3 text-sm font-black">
           {FEATURES.map(({ icon: Icon, key }) => (
-            <li key={key} className="flex items-center gap-2">
+            <li key={key} className="flex items-center gap-2 rounded-md border-2 border-ink bg-card px-3 py-1.5 shadow-brutal-sm">
               <Icon className="size-4" />
               {t(key)}
             </li>
@@ -100,23 +100,23 @@ async function LoginContent({ params, searchParams }: Props) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 lg:invisible">
             <LogoMark className="size-9" />
-            <span className="text-lg font-extrabold">{t("brand")}</span>
+            <span className="font-display text-2xl">{t("brand")}</span>
           </div>
           <Link
             href="/login"
             locale={otherLocale}
-            className="rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="rounded-md border-2 border-ink bg-card px-3 py-1.5 text-sm font-black shadow-brutal-sm brutal-press hover:bg-secondary"
           >
             {otherLocale === "en" ? "English" : "العربية"}
           </Link>
         </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <div className="mb-8 grid size-16 place-items-center rounded-3xl bg-primary/10 lg:hidden">
+          <div className="mb-8 grid size-16 place-items-center rounded-xl border-2 border-ink bg-secondary shadow-brutal-sm lg:hidden">
             <LogoMark className="size-11" />
           </div>
-          <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t("welcome")}</h1>
-          <p className="mt-3 leading-7 text-muted-foreground">{t("subtitle")}</p>
+          <h1 className="text-5xl leading-tight sm:text-6xl">{t("welcome")}</h1>
+          <p className="mt-3 font-semibold leading-7 text-muted-foreground">{t("subtitle")}</p>
 
           <div className="mt-10">
             <GoogleLoginButton
@@ -129,7 +129,7 @@ async function LoginContent({ params, searchParams }: Props) {
           <ul className="mt-10 space-y-3 lg:hidden">
             {FEATURES.map(({ icon: Icon, key }) => (
               <li key={key} className="flex items-center gap-3 text-sm">
-                <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
+                <span className="grid size-9 place-items-center rounded-md border-2 border-ink bg-secondary shadow-brutal-sm">
                   <Icon className="size-4" />
                 </span>
                 {t(key)}

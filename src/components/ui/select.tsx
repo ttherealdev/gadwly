@@ -11,7 +11,7 @@ function SelectTrigger({ className, children, ...props }: React.ComponentProps<t
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-input bg-card px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring/50 disabled:opacity-50 data-[popup-open]:ring-2 data-[popup-open]:ring-ring/50",
+        "flex h-10 w-full items-center justify-between gap-2 rounded-md border-2 border-ink bg-card px-3 py-2 text-sm font-semibold shadow-brutal-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary disabled:opacity-50 data-[popup-open]:bg-secondary",
         className
       )}
       {...props}
@@ -30,7 +30,7 @@ function SelectContent({ className, children, ...props }: React.ComponentProps<t
       <SelectPrimitive.Positioner className="z-50 outline-none" sideOffset={4}>
         <SelectPrimitive.Popup
           className={cn(
-            "max-h-72 min-w-[8rem] overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg transition-[transform,opacity] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+            "max-h-72 min-w-[8rem] overflow-hidden rounded-lg border-2 border-ink bg-popover p-1 shadow-brutal text-popover-foreground transition-[transform,opacity] duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
             className
           )}
           {...props}
@@ -46,7 +46,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center rounded-md py-1.5 ps-8 pe-2 text-sm outline-none data-[highlighted]:bg-secondary",
+        "relative flex w-full cursor-pointer select-none items-center rounded py-1.5 ps-8 pe-2 text-sm font-semibold outline-none data-[highlighted]:bg-secondary data-[highlighted]:text-secondary-foreground",
         className
       )}
       {...props}

@@ -39,11 +39,11 @@ function CheckCell({ value, disabled, onChange, size = "md", label, isToday }: C
       disabled={disabled}
       onClick={() => onChange(on ? null : "1")}
       className={cn(
-        "grid place-items-center rounded-xl border-2 transition-all disabled:cursor-not-allowed disabled:opacity-30",
+        "grid place-items-center rounded-md border-2 transition-all disabled:cursor-not-allowed disabled:opacity-25",
         size === "lg" ? "size-11" : "size-9",
         on
-          ? "border-success bg-success text-success-foreground shadow-sm"
-          : cn("border-border bg-card hover:border-success/60 hover:bg-success/8", isToday && "border-primary/40"),
+          ? "border-ink bg-success text-night shadow-brutal-sm"
+          : cn("border-ink/35 bg-card hover:border-ink hover:bg-success/25", isToday && "border-ink"),
       )}
     >
       {on && <Check className="tick-pop size-5" strokeWidth={3} />}
@@ -69,13 +69,13 @@ function NumberCell({ value, target, unit, disabled, onChange, size = "md", labe
         disabled={disabled}
         aria-label={label}
         className={cn(
-          "relative grid place-items-center overflow-hidden rounded-xl border-2 text-sm font-bold tabular transition-colors disabled:cursor-not-allowed disabled:opacity-30",
+          "relative grid place-items-center overflow-hidden rounded-md border-2 text-sm font-black tabular transition-colors disabled:cursor-not-allowed disabled:opacity-25",
           size === "lg" ? "h-11 min-w-16 px-3" : "h-9 min-w-12 px-2",
-          done ? "border-success bg-success/12 text-success" : value ? "border-warning/60 text-foreground" : cn("border-border bg-card text-muted-foreground hover:border-primary/50", isToday && "border-primary/40"),
+          done ? "border-ink bg-success text-night shadow-brutal-sm" : value ? "border-ink bg-card text-night" : cn("border-ink/35 bg-card text-muted-foreground hover:border-ink", isToday && "border-ink"),
         )}
       >
         {!done && value && (
-          <span aria-hidden className="absolute inset-y-0 start-0 bg-warning/20" style={{ width: `${ratio * 100}%` }} />
+          <span aria-hidden className="absolute inset-y-0 start-0 bg-secondary" style={{ width: `${ratio * 100}%` }} />
         )}
         <span className="relative">{value ?? "–"}</span>
       </PopoverTrigger>
@@ -128,9 +128,9 @@ function TextCell({ value, disabled, onChange, size = "md", label, isToday }: Ce
         aria-label={label}
         title={value ?? undefined}
         className={cn(
-          "flex items-center justify-center overflow-hidden rounded-xl border-2 px-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-30",
+          "flex items-center justify-center overflow-hidden rounded-md border-2 px-2 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-25",
           size === "lg" ? "h-11 w-full justify-start text-sm" : "h-9 w-full max-w-28",
-          value ? "border-primary/30 bg-primary/8 text-foreground" : cn("border-dashed border-border text-muted-foreground hover:border-primary/50", isToday && "border-primary/40"),
+          value ? "border-ink bg-accent text-night shadow-brutal-sm" : cn("border-dashed border-ink/35 text-muted-foreground hover:border-ink", isToday && "border-ink"),
         )}
       >
         <span className="truncate">{value ?? "+"}</span>

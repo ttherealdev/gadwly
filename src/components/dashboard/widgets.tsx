@@ -30,14 +30,14 @@ export function FocusWidget() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle><Timer className="size-5 text-primary" />{t("focusToday")}</CardTitle>
+        <CardTitle><Timer className="size-5" />{t("focusToday")}</CardTitle>
       </CardHeader>
       <CardContent className="flex items-center gap-5">
-        <ProgressRing value={mins / goal} size={84} stroke={8} className="text-primary">
+        <ProgressRing value={mins / goal} size={84} stroke={10} className="text-night">
           <span className="tabular text-lg font-extrabold">{Math.round((mins / goal) * 100)}%</span>
         </ProgressRing>
         <div className="min-w-0 flex-1">
-          <div className="text-2xl font-extrabold">{formatMinutes(mins, locale)}</div>
+          <div className="font-display text-4xl">{formatMinutes(mins, locale)}</div>
           <div className="text-xs text-muted-foreground">{t("ofGoal", { goal: formatMinutes(goal, locale) })}</div>
           <Link href="/gadwly/focus" className={cn(buttonVariants({ size: "sm" }), "mt-3")}>
             <Play /> {t("startFocus")}
@@ -61,23 +61,23 @@ export function NextExamWidget() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle><GraduationCap className="size-5 text-amber-500" />{t("nextExam")}</CardTitle>
-        <Link href="/gadwly/exams" className="text-xs font-semibold text-primary hover:underline">{t("all")}</Link>
+        <CardTitle><GraduationCap className="size-5" />{t("nextExam")}</CardTitle>
+        <Link href="/gadwly/exams" className="text-xs font-black underline decoration-2 underline-offset-4 hover:decoration-primary">{t("all")}</Link>
       </CardHeader>
       <CardContent>
         {!next ? (
-          <Link href="/gadwly/exams" className="block rounded-2xl bg-muted/50 p-4 text-center text-sm text-muted-foreground hover:bg-muted">
+          <Link href="/gadwly/exams" className="block rounded-lg border-2 border-dashed border-ink/40 p-4 text-center text-sm font-bold text-muted-foreground hover:bg-secondary">
             {t("noExam")}
           </Link>
         ) : (
           <>
-            <div className="font-bold">{next.label}</div>
+            <div className="text-lg font-black">{next.label}</div>
             <div className="text-xs text-muted-foreground">{format.dateTime(next.targetDate, "long")}</div>
             <div className="mt-3 flex gap-2">
               {(["days", "hours", "minutes"] as const).map((k) => (
-                <div key={k} className="flex-1 rounded-xl bg-amber-500/10 py-2 text-center">
-                  <div className="tabular text-xl font-extrabold text-amber-600 dark:text-amber-400">{parts ? format.number(parts[k]) : "–"}</div>
-                  <div className="text-[10px] text-muted-foreground">{te(k)}</div>
+                <div key={k} className="flex-1 rounded-md border-2 border-ink bg-secondary py-2 text-center shadow-brutal-sm">
+                  <div className="tabular font-display text-2xl text-night">{parts ? format.number(parts[k]) : "–"}</div>
+                  <div className="text-[10px] font-bold text-night/70">{te(k)}</div>
                 </div>
               ))}
             </div>
@@ -99,7 +99,7 @@ export function PrayerWidget() {
     <Card>
       <CardHeader>
         <CardTitle>{t("prayerTimes")}</CardTitle>
-        <Link href="/gadwly/prayer" className="text-xs font-semibold text-primary hover:underline">{t("details")}</Link>
+        <Link href="/gadwly/prayer" className="text-xs font-black underline decoration-2 underline-offset-4 hover:decoration-primary">{t("details")}</Link>
       </CardHeader>
       <CardContent className="space-y-3">
         <NextPrayerCard compact />
@@ -122,20 +122,20 @@ export function TodayTimetable() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle><CalendarClock className="size-5 text-violet-500" />{t("todayTimetable")}</CardTitle>
-        <Link href="/gadwly/schedule" className="text-xs font-semibold text-primary hover:underline">{t("all")}</Link>
+        <CardTitle><CalendarClock className="size-5" />{t("todayTimetable")}</CardTitle>
+        <Link href="/gadwly/schedule" className="text-xs font-black underline decoration-2 underline-offset-4 hover:decoration-primary">{t("all")}</Link>
       </CardHeader>
       <CardContent>
         {!mounted ? null : items.length === 0 ? (
-          <p className="rounded-2xl bg-muted/50 p-4 text-center text-sm text-muted-foreground">{t("noTimetable")}</p>
+          <p className="rounded-lg border-2 border-dashed border-ink/40 p-4 text-center text-sm font-bold text-muted-foreground">{t("noTimetable")}</p>
         ) : (
           <ul className="space-y-2">
             {items.map((i) => {
               const live = toMinutes(i.startTime) <= nowMin && nowMin < toMinutes(i.endTime);
               const past = toMinutes(i.endTime) <= nowMin;
               return (
-                <li key={i.id} className={cn("flex items-center gap-3 rounded-xl border border-border px-3 py-2", live && "border-primary bg-primary/5", past && "opacity-50")}>
-                  <span className={cn("size-2.5 shrink-0 rounded-full", CATEGORY_DOT[i.category as Category])} />
+                <li key={i.id} className={cn("flex items-center gap-3 rounded-lg border-2 border-ink px-3 py-2", live && "bg-secondary shadow-brutal-sm", past && "opacity-50")}>
+                  <span className={cn("size-3 shrink-0 rounded-full border-2 border-ink", CATEGORY_DOT[i.category as Category])} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-semibold">{i.title}</div>
                     <div className="text-[11px] text-muted-foreground">{tc(i.category)}</div>

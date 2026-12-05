@@ -19,7 +19,7 @@ function PopoverContent({
       <P.Positioner side={side} align={align} sideOffset={sideOffset} className="z-50 outline-none">
         <P.Popup
           className={cn(
-            "w-72 rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-xl outline-none transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+            "w-72 rounded-lg border-[2.5px] border-ink bg-popover p-3 text-popover-foreground shadow-brutal-lg outline-none transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
             className,
           )}
           {...props}

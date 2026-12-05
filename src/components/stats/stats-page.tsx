@@ -16,12 +16,12 @@ import { PLAN_COLOR } from "@/components/planner/meta";
 
 function Stat({ icon: Icon, label, value, tint }: { icon: typeof Clock; label: string; value: React.ReactNode; tint: string }) {
   return (
-    <Card className="p-5">
-      <div className={`grid size-10 place-items-center rounded-xl ${tint}`}>
+    <Card className="p-5" interactive>
+      <div className={`grid size-10 place-items-center rounded-md border-2 border-ink shadow-brutal-sm ${tint}`}>
         <Icon className="size-5" />
       </div>
-      <div className="mt-4 text-2xl font-extrabold">{value}</div>
-      <div className="text-sm text-muted-foreground">{label}</div>
+      <div className="mt-4 font-display text-4xl">{value}</div>
+      <div className="text-sm font-bold text-muted-foreground">{label}</div>
     </Card>
   );
 }
@@ -52,10 +52,10 @@ export function StatsPage() {
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat icon={Clock} label={t("weekFocus")} value={formatMinutes(stats?.weekMinutes ?? 0, locale)} tint="bg-primary/10 text-primary" />
-        <Stat icon={Target} label={t("todayFocus")} value={formatMinutes(stats?.todayMinutes ?? 0, locale)} tint="bg-success/12 text-success" />
-        <Stat icon={Flame} label={t("streak")} value={t("days", { n: streak })} tint="bg-amber-500/12 text-amber-600" />
-        <Stat icon={ListChecks} label={t("planWeek")} value={weekTotal ? `${Math.round((weekDone / weekTotal) * 100)}%` : "–"} tint="bg-violet-500/12 text-violet-600" />
+        <Stat icon={Clock} label={t("weekFocus")} value={formatMinutes(stats?.weekMinutes ?? 0, locale)} tint="bg-primary text-night" />
+        <Stat icon={Target} label={t("todayFocus")} value={formatMinutes(stats?.todayMinutes ?? 0, locale)} tint="bg-success text-night" />
+        <Stat icon={Flame} label={t("streak")} value={t("days", { n: streak })} tint="bg-secondary text-night" />
+        <Stat icon={ListChecks} label={t("planWeek")} value={weekTotal ? `${Math.round((weekDone / weekTotal) * 100)}%` : "–"} tint="bg-accent text-night" />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
@@ -65,15 +65,15 @@ export function StatsPage() {
             {mounted && (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={locale === "ar" ? [...chart].reverse() : chart} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <CartesianGrid vertical={false} stroke="var(--ink)" strokeOpacity={0.12} />
                   <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
                   <Tooltip
                     cursor={{ fill: "var(--muted)" }}
                     formatter={(v) => [formatMinutes(Number(v), locale), t("minutes")]}
-                    contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", background: "var(--popover)", color: "var(--popover-foreground)" }}
+                    contentStyle={{ borderRadius: 8, border: "2.5px solid var(--ink)", boxShadow: "4px 4px 0 var(--ink)", background: "var(--popover)", color: "var(--popover-foreground)", fontWeight: 700 }}
                   />
-                  <Bar dataKey="minutes" fill="var(--primary)" radius={[8, 8, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="minutes" fill="var(--primary)" stroke="var(--ink)" strokeWidth={2.5} radius={[4, 4, 0, 0]} maxBarSize={40} />
                 </BarChart>
               </ResponsiveContainer>
             )}

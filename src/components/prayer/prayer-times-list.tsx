@@ -28,17 +28,17 @@ export function PrayerTimesList({
           <li
             key={key}
             className={cn(
-              "flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-colors",
-              isNext ? "bg-prayer text-white shadow-sm" : "bg-muted/60",
+              "flex items-center justify-between rounded-lg border-2 px-3.5 py-2.5 text-sm font-bold transition-colors",
+              isNext ? "border-ink bg-secondary text-night shadow-brutal-sm" : "border-ink/15 bg-card",
               past && "opacity-55",
-              key === "Sunrise" && !isNext && "bg-transparent",
+              key === "Sunrise" && !isNext && "border-dashed bg-transparent",
             )}
           >
             <span className="flex items-center gap-2 font-semibold">
               {key === "Sunrise" && <Sunrise className="size-4" />}
               {tp(key)}
             </span>
-            <span className="tabular font-bold">{formatClock(times[key], locale)}</span>
+            <span className="tabular font-black">{formatClock(times[key], locale)}</span>
           </li>
         );
       })}

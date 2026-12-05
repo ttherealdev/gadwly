@@ -28,7 +28,12 @@
     "exams": "Exams",
     "stats": "Stats",
     "settings": "Settings",
-    "more": "More"
+    "more": "More",
+    "groups": {
+      "plan": "Planning",
+      "worship": "Prayer & focus",
+      "more": "More"
+    }
   },
   "topbar": {
     "home": "Home",
@@ -41,7 +46,8 @@
     "switchLanguage": "Switch language",
     "account": "Account menu",
     "settings": "Settings",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "toggleSidebar": "Toggle sidebar"
   },
   "prayers": {
     "Fajr": "Fajr",

@@ -28,7 +28,7 @@ function Row({ label, hint, children }: { label: React.ReactNode; hint?: React.R
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <div className="min-w-0">
-        <div className="text-sm font-semibold">{label}</div>
+        <div className="text-sm font-black">{label}</div>
         {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
       </div>
       <div className="shrink-0">{children}</div>
@@ -39,7 +39,7 @@ function Row({ label, hint, children }: { label: React.ReactNode; hint?: React.R
 function SectionTitle({ icon: Icon, children }: { icon: typeof Bell; children: React.ReactNode }) {
   return (
     <CardTitle>
-      <span className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
+      <span className="grid size-8 place-items-center rounded-md border-2 border-ink bg-secondary shadow-brutal-sm">
         <Icon className="size-4" />
       </span>
       {children}
@@ -123,12 +123,12 @@ export function SettingsPage() {
             <CardDescription>{t("notificationsHint")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="rounded-2xl border border-border p-4">
+            <div className="rounded-xl border-2 border-ink p-4">
               <div className="flex items-center gap-3">
                 <span
                   className={cn(
                     "grid size-10 place-items-center rounded-xl",
-                    push.state === "subscribed" ? "bg-success/12 text-success" : "bg-muted text-muted-foreground",
+                    push.state === "subscribed" ? "border-2 border-ink bg-success text-night" : "border-2 border-ink bg-muted text-muted-foreground",
                   )}
                 >
                   <BellRing className="size-5" />
@@ -163,7 +163,7 @@ export function SettingsPage() {
                 </Button>
               )}
               {(push.state === "denied" || push.error) && (
-                <p className="mt-3 flex items-start gap-2 rounded-xl bg-warning/15 p-3 text-xs">
+                <p className="mt-3 flex items-start gap-2 rounded-md border-2 border-ink bg-secondary p-3 text-xs font-bold">
                   <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                   {push.state === "denied" ? t("pushDeniedHint") : t("pushErrorHint")}
                 </p>
@@ -185,8 +185,8 @@ export function SettingsPage() {
                         aria-pressed={on}
                         onClick={() => update.mutate({ [FIELD[p]]: !on })}
                         className={cn(
-                          "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
-                          on ? "border-prayer bg-prayer text-white" : "border-border text-muted-foreground hover:bg-muted",
+                          "rounded-md border-2 px-3.5 py-1.5 text-sm font-black transition-colors",
+                          on ? "border-ink bg-prayer text-white shadow-brutal-sm" : "border-ink/30 text-muted-foreground hover:border-ink",
                         )}
                       >
                         {tp(p)}
