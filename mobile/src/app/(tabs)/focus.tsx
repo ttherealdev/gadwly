@@ -10,6 +10,7 @@ import { useTRPC } from "~/lib/trpc";
 import { useI18n } from "~/lib/i18n";
 import { font, useColors } from "~/lib/theme";
 import { cancelFocusEnd, scheduleFocusEnd } from "~/lib/notifications";
+import { SoundsCard } from "~/components/sounds-card";
 
 type Phase = "focus" | "short" | "long";
 const PRESETS: Record<Phase, number>[] = [
@@ -312,6 +313,7 @@ export default function Focus() {
       <Txt muted style={{ textAlign: "center" }}>
         {t("focus.todayMin", { n: stats.data?.todayMinutes ?? 0 })}
       </Txt>
+      <SoundsCard />
     </Screen>
   );
 }

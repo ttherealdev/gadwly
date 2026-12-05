@@ -306,7 +306,12 @@
     "soundNames": {
       "rain": "Rain",
       "fire": "Fireplace",
-      "noise": "Calm"
+      "river": "River",
+      "coffee": "Café",
+      "transport": "Train",
+      "nature": "Nature",
+      "city": "City",
+      "space": "Deep space"
     },
     "fields": {
       "focusMin": "Focus (min)",
@@ -317,7 +322,8 @@
       "autoStartFocus": "Auto-start focus after a break",
       "chime": "Chime when a session ends"
     },
-    "credited": "Minutes added to your planner: {rows}"
+    "credited": "Minutes added to your planner: {rows}",
+    "soundsHint": "Mix several sounds and set each volume to build your own atmosphere."
   },
   "exams": {
     "title": "Exams",

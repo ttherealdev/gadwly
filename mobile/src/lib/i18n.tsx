@@ -81,6 +81,9 @@ const ar = {
     doneFocus: "أحسنت! انتهت جلسة التركيز 🎉",
     doneBreak: "انتهت الاستراحة، لنعد للتركيز 💪",
     todayMin: "{n} دقيقة اليوم",
+    sounds: "أصوات محيطة",
+    soundsHint: "شغّل أكثر من صوت معًا واضبط مستوى كل منها؛ تستمر مع إغلاق الشاشة.",
+    soundNames: { rain: "مطر", fire: "مدفأة", river: "نهر", coffee: "مقهى", transport: "قطار", nature: "طبيعة", city: "مدينة", space: "فضاء" },
   },
   settings: {
     title: "الإعدادات",
@@ -276,6 +279,9 @@ const en: Dict = {
     doneFocus: "Nice work! Focus session complete 🎉",
     doneBreak: "Break's over — back to focus 💪",
     todayMin: "{n} min today",
+    sounds: "Ambient sounds",
+    soundsHint: "Mix several sounds and set each volume; they keep playing with the screen off.",
+    soundNames: { rain: "Rain", fire: "Fireplace", river: "River", coffee: "Café", transport: "Train", nature: "Nature", city: "City", space: "Deep space" },
   },
   settings: {
     title: "Settings",

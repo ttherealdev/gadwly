@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CloudRain, Flame, Maximize2, Minimize2, Pause, Play, RotateCcw, Settings2, SkipForward, Waves } from "lucide-react";
+import { Building2, CloudRain, Coffee, Flame, Loader2, Maximize2, Minimize2, Pause, Play, RotateCcw, Settings2, SkipForward, Sparkles, TrainFront, Trees, Waves } from "lucide-react";
 import { toast } from "sonner";
 import { useTRPC } from "@/lib/trpc";
 import { cn, formatMinutes } from "@/lib/utils";
@@ -21,7 +21,27 @@ import { usePreferences } from "@/hooks/use-preferences";
 import { SOUND_NAMES, useAmbientSounds, type SoundName } from "@/hooks/use-ambient-sounds";
 import { useFocusTimer, type Phase } from "./use-focus-timer";
 
-const SOUND_ICON: Record<SoundName, typeof CloudRain> = { rain: CloudRain, fire: Flame, noise: Waves };
+const SOUND_ICON: Record<SoundName, typeof CloudRain> = {
+  rain: CloudRain,
+  fire: Flame,
+  river: Waves,
+  coffee: Coffee,
+  transport: TrainFront,
+  nature: Trees,
+  city: Building2,
+  space: Sparkles,
+};
+/** Flat accent per sound when it's playing. */
+const SOUND_BG: Record<SoundName, string> = {
+  rain: "bg-prayer text-white",
+  fire: "bg-primary text-night",
+  river: "bg-[#5ce1e6] text-night",
+  coffee: "bg-[#d4a373] text-night",
+  transport: "bg-secondary text-night",
+  nature: "bg-success text-night",
+  city: "bg-accent text-night",
+  space: "bg-night text-secondary",
+};
 const PHASE_COLOR: Record<Phase, string> = {
   focus: "text-primary",
   short: "text-success",
@@ -280,37 +300,46 @@ export function FocusPage() {
             <CardHeader>
               <CardTitle>{t("sounds")}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {SOUND_NAMES.map((name) => {
-                const Icon = SOUND_ICON[name];
-                const on = sounds.enabled[name];
-                return (
-                  <div key={name} className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => {
-                        sounds.unlock();
-                        sounds.toggle(name);
-                      }}
+            <CardContent>
+              <div className="grid grid-cols-2 items-start gap-2.5">
+                {SOUND_NAMES.map((name) => {
+                  const Icon = SOUND_ICON[name];
+                  const on = sounds.enabled[name];
+                  return (
+                    <div
+                      key={name}
                       className={cn(
-                        "flex w-28 shrink-0 items-center gap-2 rounded-md border-2 px-3 py-2 text-sm font-black transition-colors",
-                        on ? "border-ink bg-primary text-night shadow-brutal-sm" : "border-ink/30 bg-card text-muted-foreground hover:border-ink",
+                        "rounded-lg border-2 transition-[transform,box-shadow,background-color]",
+                        on ? cn("border-ink shadow-brutal-sm", SOUND_BG[name]) : "border-ink/30 bg-card hover:-translate-y-0.5 hover:border-ink",
                       )}
                     >
-                      <Icon className="size-4" />
-                      {t(`soundNames.${name}`)}
-                    </button>
-                    <VolumeSlider
-                      value={sounds.volume[name]}
-                      onValueChange={(v) => sounds.setVolume(name, v)}
-                      disabled={!on}
-                      className="text-night"
-                      aria-label={t(`soundNames.${name}`)}
-                    />
-                  </div>
-                );
-              })}
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => {
+                          sounds.unlock();
+                          sounds.toggle(name);
+                        }}
+                        className="flex w-full items-center gap-2 px-3 py-2.5 text-sm font-black"
+                      >
+                        {sounds.loading[name] ? <Loader2 className="size-4 animate-spin" /> : <Icon className={cn("size-4", on && "animate-pulse")} />}
+                        {t(`soundNames.${name}`)}
+                      </button>
+                      {on && (
+                        <div className="px-3 pb-2">
+                          <VolumeSlider
+                            value={sounds.volume[name]}
+                            onValueChange={(v) => sounds.setVolume(name, v)}
+                            className="text-current"
+                            aria-label={t(`soundNames.${name}`)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-xs font-semibold text-muted-foreground">{t("soundsHint")}</p>
             </CardContent>
           </Card>
         </div>
