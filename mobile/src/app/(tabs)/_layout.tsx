@@ -33,3 +33,6 @@ export default function TabsLayout() {
     </NativeTabs>
   );
 }
+
+// Render an error screen instead of crashing the app (expo-router convention).
+export { ErrorScreen as ErrorBoundary } from "~/components/error-screen";
