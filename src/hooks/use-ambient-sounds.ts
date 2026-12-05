@@ -392,6 +392,8 @@ export function useAmbientSounds() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+      // Hydrating saved volumes from localStorage after mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVolumeState((v) => {
         const next = { ...v };
         for (const n of SOUND_NAMES) {

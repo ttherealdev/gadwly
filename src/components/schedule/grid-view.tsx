@@ -21,7 +21,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { toMinutes } from "@/lib/prayer-times";
+import { toMinutes } from "@/lib/utils";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DAYS, CATEGORY_VAR, STATUS_META, type Day, type ScheduleItemDTO } from "./constants";
 
@@ -176,6 +176,8 @@ export function ScheduleGridView({
       saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") ?? {};
     } catch {}
     const mobile = window.matchMedia("(max-width: 639px)").matches;
+    // One-time hydration from localStorage / the viewport (external state).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMode(saved.mode === "day" || saved.mode === "week" ? saved.mode : mobile ? "day" : "week");
     if (typeof saved.ppm === "number") setPpm(clamp(saved.ppm, ZOOM_MIN, ZOOM_MAX));
     if (saved.fit) setFit(true);

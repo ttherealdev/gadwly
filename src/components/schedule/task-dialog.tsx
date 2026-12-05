@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { DAYS, CATEGORIES, type Day, type Category, type ScheduleItemDTO } from "./constants";
 
 
@@ -28,23 +29,20 @@ export function TaskDialog({
   const t = useTranslations("schedule");
   const td = useTranslations("days");
   const tc = useTranslations("schedule.category");
-  const utils = trpc.useUtils();
-  const savingRef = useRef(false);
+  const trpc = useTRPC();
+  const qc = useQueryClient();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
 
-  const upsert = trpc.schedule.upsert.useMutation({
+  const upsert = useMutation(trpc.schedule.upsert.mutationOptions({
     onSuccess: () => {
-      utils.schedule.list.invalidate();
+      void qc.invalidateQueries({ queryKey: trpc.schedule.list.queryKey() });
       onOpenChange(false);
       setErrorMsg(null);
     },
     onError: (err) =>
-      setErrorMsg(err.message === "DUPLICATE_TASK" ? t("form.errorDuplicate") : err.message),
-    onSettled: () => {
-      savingRef.current = false;
-    },
-  });
+      setErrorMsg(err.message === "DUPLICATE" ? t("form.errorDuplicate") : t("form.errorGeneric")),
+  }));
 
   const [day, setDay] = useState<Day>("SAT");
   const [title, setTitle] = useState("");
@@ -53,7 +51,11 @@ export function TaskDialog({
   const [endTime, setEndTime] = useState("11:00");
   const [notes, setNotes] = useState("");
 
-    useEffect(() => {
+  // Reset the form whenever the dialog opens (or the edited item changes).
+  const formKey = `${open}:${item?.id ?? ""}:${prefill?.day ?? ""}:${prefill?.startTime ?? ""}`;
+  const [lastKey, setLastKey] = useState<string | null>(null);
+  if (open && formKey !== lastKey) {
+    setLastKey(formKey);
     if (item) {
       setDay(item.day);
       setTitle(item.title);
@@ -72,11 +74,11 @@ export function TaskDialog({
       setPendingId(crypto.randomUUID());
     }
     setErrorMsg(null);
-  }, [item, open, prefill]);
+  }
+  if (!open && lastKey !== null) setLastKey(null);
 
   function save() {
-    if (!title.trim() || savingRef.current || !pendingId) return;
-    savingRef.current = true;
+    if (!title.trim() || upsert.isPending || !pendingId) return;
     upsert.mutate({
       id: pendingId,
       day,
@@ -143,7 +145,7 @@ export function TaskDialog({
 
         <DialogFooter>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>{t("form.cancel")}</Button>
-          <Button variant="green" onClick={save} disabled={!title.trim() || upsert.isPending}>
+          <Button variant="default" onClick={save} disabled={!title.trim() || upsert.isPending}>
             {upsert.isPending ? t("form.saving") : t("form.save")}
           </Button>
         </DialogFooter>

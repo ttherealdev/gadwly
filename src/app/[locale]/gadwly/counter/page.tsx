@@ -1,22 +1,8 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Topbar } from "@/components/topbar";
-import { PomodoroTimer } from "@/components/pomodoro/pomodoro-timer";
-import { requireSession } from "@/lib/require-session";
+import { redirect } from "@/i18n/navigation";
+import { asLocale } from "@/i18n/routing";
 
-export default async function CounterPage({
-  params,
-}: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  await requireSession(locale);
-  const t = await getTranslations("nav");
-
-  return (
-    <>
-      <Topbar title={t("counter")} />
-      <main className="flex-1 p-6">
-        <PomodoroTimer />
-      </main>
-    </>
-  );
+// Old URL — the timer now lives at /gadwly/focus.
+export default async function CounterRedirect({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = asLocale((await params).locale);
+  redirect({ href: "/gadwly/focus", locale });
 }

@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import { cn, formatDuration } from "@/lib/utils";
 import { CATEGORY_DOT, STATUS_META, type ScheduleItemDTO } from "./constants";
-import { DeleteDialog } from "./delete-dialog";
+import { DeleteDialog } from "@/components/common/delete-dialog";
 
 function StatusPill({
   status,

@@ -1,15 +1,13 @@
 import "server-only";
 import webpush from "web-push";
 import { db } from "@/lib/db";
-import { firebaseConfigured, messaging } from "@/lib/firebase-admin";
 
 const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const privateKey = process.env.VAPID_PRIVATE_KEY;
-const subject = process.env.VAPID_SUBJECT; // NOTE: "mailto:you@example.com" dont forget
+const subject = process.env.VAPID_SUBJECT;
+const configured = Boolean(publicKey && privateKey && subject);
 
-if (publicKey && privateKey && subject) {
-  webpush.setVapidDetails(subject, publicKey, privateKey);
-}
+if (configured) webpush.setVapidDetails(subject!, publicKey!, privateKey!);
 
 export type PushPayload = {
   title: string;
@@ -17,63 +15,38 @@ export type PushPayload = {
   tag?: string;
   url?: string;
   silent?: boolean;
-  icon?: string;
-  channelId?: string;
+  /** Tells the service worker / open tab to play the adhan. */
+  kind?: "adhan" | "reminder" | "focus" | "test";
+  prayer?: string;
 };
 
-async function sendWebPush(
-  sub: { id: string; endpoint: string; p256dh: string | null; auth: string | null },
-  payload: PushPayload
-) {
-  if (!publicKey || !privateKey || !subject || !sub.p256dh || !sub.auth) return;
-  try {
-    await webpush.sendNotification(
-      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify(payload)
-    );
-  } catch (err) {
-    const statusCode = (err as { statusCode?: number }).statusCode;
-    if (statusCode === 404 || statusCode === 410) {
-      await db.pushSubscription.delete({ where: { id: sub.id } }).catch(() => {});
-    } else {
-      console.error("[push] web send failed:", err);
-    }
+/** Sends to every browser the user subscribed; prunes dead endpoints. Returns the number delivered. */
+export async function sendPushToUser(userId: string, payload: PushPayload): Promise<number> {
+  if (!configured) {
+    console.warn("[push] VAPID keys missing — skipping.");
+    return 0;
   }
-}
-
-async function sendFcm(sub: { id: string; endpoint: string }, payload: PushPayload) {
-  if (!firebaseConfigured) {
-    console.warn("[push] Firebase Admin not configured — skipping Android send.");
-    return;
-  }
-  try {
-    await messaging().send({
-      token: sub.endpoint,
-      notification: { title: payload.title, body: payload.body },
-      data: { url: payload.url ?? "/gadwly" },
-      android: {
-        notification: {
-          channelId: payload.channelId ?? "default",
-          sound: payload.silent ? undefined : "adhan",
-          tag: payload.tag,
-        },
-      },
-    });
-  } catch (err) {
-    const code = (err as { code?: string }).code;
-    if (code === "messaging/registration-token-not-registered") {
-      await db.pushSubscription.delete({ where: { id: sub.id } }).catch(() => {});
-    } else {
-      console.error("[push] FCM send failed:", err);
-    }
-  }
-}
-
-export async function sendPushToUser(userId: string, payload: PushPayload) {
   const subs = await db.pushSubscription.findMany({ where: { userId } });
-  if (subs.length === 0) return;
-
-  await Promise.all(
-    subs.map((sub) => (sub.platform === "android" ? sendFcm(sub, payload) : sendWebPush(sub, payload)))
+  const body = JSON.stringify(payload);
+  const results = await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          body,
+          { TTL: 60 * 30, urgency: "high", topic: payload.tag?.slice(0, 32).replace(/[^\w-]/g, "") },
+        );
+        return true;
+      } catch (err) {
+        const status = (err as { statusCode?: number }).statusCode;
+        if (status === 404 || status === 410) {
+          await db.pushSubscription.delete({ where: { id: sub.id } }).catch(() => {});
+        } else {
+          console.error("[push] send failed:", status, (err as Error).message);
+        }
+        return false;
+      }
+    }),
   );
+  return results.filter(Boolean).length;
 }

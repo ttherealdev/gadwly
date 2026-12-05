@@ -9,6 +9,8 @@ datasource db {
   provider = "postgresql"
 }
 
+// ---------- Auth (better-auth) ----------
+
 model User {
   id            String   @id @default(cuid())
   name          String
@@ -26,6 +28,8 @@ model User {
   examTargets       ExamTarget[]
   preferences       UserPreference?
   pushSubscriptions PushSubscription[]
+  plans             Plan[]
+  notificationLogs  NotificationLog[]
 
   @@map("user")
 }
@@ -40,6 +44,8 @@ model Session {
   updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
+
+  @@index([userId])
 }
 
 model Account {
@@ -57,6 +63,8 @@ model Account {
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Verification {
@@ -66,9 +74,11 @@ model Verification {
   expiresAt  DateTime
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
-// ---------- App domain ----------
+// ---------- Weekly timetable ----------
 
 enum ScheduleCategory {
   CENTER
@@ -94,14 +104,6 @@ enum Weekday {
   FRI
 }
 
-// "web" = browser push subscription (p256dh/auth populated, endpoint is the
-// real push service URL). "android" = Capacitor/FCM device token (endpoint
-// holds the token itself, p256dh/auth are unused).
-enum PushPlatform {
-  web
-  android
-}
-
 model ScheduleItem {
   id        String           @id @default(cuid())
   userId    String
@@ -123,6 +125,92 @@ model ScheduleItem {
   @@map("schedule_item")
 }
 
+// ---------- Planner (Week 1, Week 2, … tracker) ----------
+
+/// What a cell holds: a tick, free text, or a number (pages, minutes…).
+enum PlanRowKind {
+  CHECK
+  TEXT
+  NUMBER
+}
+
+/// Groups rows into sections in the planner grid.
+enum PlanRowGroup {
+  PRAYER
+  LESSON
+  SUBJECT
+  HABIT
+  TASK
+}
+
+/// DAILY rows get one cell per day (7 per week); WEEKLY rows one cell per week.
+enum PlanRowCadence {
+  DAILY
+  WEEKLY
+}
+
+model Plan {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  emoji       String?
+  color       String   @default("blue")
+  /// First day of Week 1 (date only).
+  startDate   DateTime @db.Date
+  weeks       Int      @default(4)
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rows PlanRow[]
+
+  @@unique([id, userId])
+  @@index([userId, archived])
+  @@map("plan")
+}
+
+model PlanRow {
+  id       String         @id @default(cuid())
+  planId   String
+  label    String
+  kind     PlanRowKind    @default(CHECK)
+  group    PlanRowGroup   @default(TASK)
+  cadence  PlanRowCadence @default(DAILY)
+  /// For NUMBER rows: the daily/weekly goal (e.g. 20 pages).
+  target   Float?
+  unit     String?
+  /// Bitmask of active weekdays for DAILY rows, bit 0 = the plan's first weekday.
+  weekdays Int            @default(127)
+  /// Fajr | Dhuhr | Asr | Maghrib | Isha — shows that prayer's time under the label.
+  prayer   String?
+  position Int            @default(0)
+
+  plan    Plan        @relation(fields: [planId], references: [id], onDelete: Cascade)
+  entries PlanEntry[]
+
+  @@index([planId, position])
+  @@map("plan_row")
+}
+
+model PlanEntry {
+  id        String   @id @default(cuid())
+  rowId     String
+  /// Day index from the plan's start (DAILY) or week index (WEEKLY), 0-based.
+  slot      Int
+  /// "1" = done for CHECK rows; free text for TEXT; numeric string for NUMBER.
+  value     String
+  updatedAt DateTime @updatedAt
+
+  row PlanRow @relation(fields: [rowId], references: [id], onDelete: Cascade)
+
+  @@unique([rowId, slot])
+  @@map("plan_entry")
+}
+
+// ---------- Focus timer ----------
+
 model PomodoroSession {
   id        String    @id @default(cuid())
   userId    String
@@ -139,6 +227,8 @@ model PomodoroSession {
   @@index([userId, startedAt])
   @@map("pomodoro_session")
 }
+
+// ---------- Exams ----------
 
 model ExamTarget {
   id         String   @id @default(cuid())
@@ -157,28 +247,36 @@ model ExamTarget {
   @@map("exam_target")
 }
 
+// ---------- Preferences ----------
+
 model UserPreference {
   id        String  @id @default(cuid())
   userId    String  @unique
-  locale    String  @default("ar") // "ar" | "en"
+  locale    String  @default("ar")
   latitude  Float?
   longitude Float?
   cityLabel String?
+  /// IANA zone reported by the browser/phone, used by the server-side cron.
+  timezone  String?
 
-  // Prayer times
+  // Prayer times (adhan-js)
   prayerNotifyEnabled Boolean @default(true)
-  prayerCalcMethod    Int     @default(5)
+  /// adhan CalculationMethod name: Egyptian, UmmAlQura, MuslimWorldLeague, …
+  calcMethod          String  @default("Egyptian")
+  /// Shafi | Hanafi (affects Asr)
+  madhab              String  @default("Shafi")
+  /// Minutes before each prayer to send a heads-up (0 = off).
+  prayerReminderMin   Int     @default(0)
   notifyFajr          Boolean @default(true)
   notifyDhuhr         Boolean @default(true)
   notifyAsr           Boolean @default(true)
   notifyMaghrib       Boolean @default(true)
   notifyIsha          Boolean @default(true)
 
-  // Pomodoro
+  // Focus timer
   pomodoroNotifyEnabled Boolean @default(true)
+  dailyFocusGoalMin     Int     @default(120)
 
-  // Applies to any browser Notification this app shows (distinct from the
-  // pomodoro widget's own ambient/chime sound, which stays local to that page).
   notificationSoundOn Boolean @default(true)
 
   updatedAt DateTime @updatedAt
@@ -188,22 +286,34 @@ model UserPreference {
   @@map("user_preference")
 }
 
-// One row per browser/device the user enabled push notifications on.
-// `platform` "web" rows are sent through web-push (VAPID); "android" rows
-// are sent through Firebase Admin (FCM), which is what lets the adhan sound
-// actually play while the app is fully closed.
+// One row per browser the user enabled web push on. The mobile app schedules
+// prayer notifications locally on the device and needs no server push.
 model PushSubscription {
-  id        String       @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
-  platform  PushPlatform @default(web)
-  endpoint  String       @unique // push endpoint URL (web) or FCM token (android)
-  p256dh    String?
-  auth      String?
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
   userAgent String?
-  createdAt DateTime     @default(now())
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("push_subscription")
+}
+
+/// Dedupes server-sent notifications so a cron that runs often (or twice)
+/// never sends the same adhan twice.
+model NotificationLog {
+  id     String   @id @default(cuid())
+  userId String
+  key    String
+  sentAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([sentAt])
+  @@map("notification_log")
 }

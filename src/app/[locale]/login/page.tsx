@@ -1,111 +1,144 @@
-import { BookA, KeyRound, ShieldCheck, Zap } from "lucide-react";
+import { Suspense } from "react";
+import { Check, ListChecks, MoonStar, Timer } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { preconnect } from "react-dom";
-import { auth } from "@/lib/auth";
+import { Link, redirect } from "@/i18n/navigation";
+import { asLocale } from "@/i18n/routing";
+import { getSession } from "@/lib/require-session";
 import { safeRedirectPath } from "@/lib/safe-redirect";
+import { LogoMark } from "@/components/shell/logo";
 import { GoogleLoginButton } from "./google-login-button";
-
-const FEATURES = [
-  { icon: Zap, key: "featureFast" },
-  { icon: ShieldCheck, key: "featureSecure" },
-  { icon: KeyRound, key: "featurePasswordless" },
-] as const;
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ next?: string; error?: string }>;
 };
 
-export default async function LoginPage({ params, searchParams }: Props) {
-  const [{ locale }, { next, error }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
-  setRequestLocale(locale);
+export async function generateMetadata({ params }: Props) {
+  const locale = asLocale((await params).locale);
+  const t = await getTranslations({ locale, namespace: "auth" });
+  return { title: t("metaTitle") };
+}
 
-  // Opens DNS + TLS to Google while the user is still reading the page,
-  // so the redirect after the click is not paying for the handshake.
+const FEATURES = [
+  { icon: ListChecks, key: "featurePlanner" },
+  { icon: MoonStar, key: "featurePrayer" },
+  { icon: Timer, key: "featureFocus" },
+] as const;
+
+export default function LoginPage(props: Props) {
+  return (
+    <Suspense fallback={<main className="min-h-dvh" />}>
+      <LoginContent {...props} />
+    </Suspense>
+  );
+}
+
+async function LoginContent({ params, searchParams }: Props) {
+  const [{ locale: raw }, { next, error }] = await Promise.all([params, searchParams]);
+  const locale = asLocale(raw);
+  setRequestLocale(locale);
   preconnect("https://accounts.google.com");
 
-  const requestHeaders = await headers();
-  const [session, t, tApp] = await Promise.all([
-    auth.api.getSession({ headers: requestHeaders }),
-    getTranslations("auth"),
-    getTranslations("app"),
-  ]);
-
-  // NOTE: kept from the original. Verify it matches your next-intl routing
-  // (localePrefix / defaultLocale), it looks inverted for some configs.
-  const home = locale === "ar" ? "/" : "/ar";
+  const [session, t] = await Promise.all([getSession(), getTranslations("auth")]);
+  const home = locale === "ar" ? "/gadwly" : `/${locale}/gadwly`;
   const target = safeRedirectPath(next, home);
+  if (session) redirect({ href: "/gadwly", locale });
 
-  if (session) redirect(target);
-
-  const appName = tApp("name");
+  const otherLocale = locale === "ar" ? "en" : "ar";
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[5fr_4fr]">
-      {/* Brand panel */}
-      <section className="relative isolate flex flex-col justify-between overflow-hidden bg-primary p-6 pb-14 text-primary-foreground lg:p-14">
-        {/* The one bold move: an oversized outline mark bleeding off the corner */}
-        <BookA
-          aria-hidden
-          strokeWidth={0.6}
-          className="pointer-events-none absolute -bottom-10 -end-10 -z-10 size-56 text-primary-foreground/15 lg:-bottom-24 lg:-end-24 lg:size-[32rem]"
-        />
-
-        <header className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-lg bg-primary-foreground text-primary">
-            <BookA className="size-5" aria-hidden />
-          </span>
-          <span className="text-lg font-bold">{appName}</span>
-        </header>
-
-        <div className="hidden max-w-lg lg:block">
-          <p className="text-5xl font-extrabold leading-[1.3]">
-            {t("heroTitle")}
-          </p>
-          <p className="mt-5 text-lg leading-8 text-primary-foreground/80">
-            {t("heroDescription")}
-          </p>
-
-          <ul className="mt-12 space-y-5">
-            {FEATURES.map(({ icon: Icon, key }) => (
-              <li key={key} className="flex items-center gap-4">
-                <Icon className="size-5 shrink-0 opacity-90" aria-hidden />
-                <span className="text-base">{t(key)}</span>
-              </li>
-            ))}
-          </ul>
+    <main className="relative grid min-h-dvh lg:grid-cols-2">
+      {/* Brand side */}
+      <section className="relative isolate hidden overflow-hidden bg-[#4263eb] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(255,255,255,0.18),transparent_45%),radial-gradient(circle_at_90%_90%,rgba(47,179,128,0.35),transparent_40%)]" />
+        <div className="flex items-center gap-3">
+          <LogoMark className="size-11 rounded-2xl ring-2 ring-white/30" />
+          <span className="text-xl font-extrabold">{t("brand")}</span>
         </div>
+
+        <div className="max-w-lg">
+          <h2 className="text-5xl font-extrabold leading-[1.25]">{t("heroTitle")}</h2>
+          <p className="mt-5 text-lg leading-8 text-white/80">{t("heroDescription")}</p>
+
+          {/* Mini planner preview */}
+          <div className="mt-10 rounded-3xl bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-sm">
+            <div className="mb-3 flex justify-between text-xs text-white/70">
+              <span>{t("previewWeek")}</span>
+              <span dir="ltr">5 / 7</span>
+            </div>
+            {[t("previewFajr"), t("previewStudy"), t("previewQuran")].map((label, r) => (
+              <div key={label} className="flex items-center gap-3 py-1.5">
+                <span className="w-28 truncate text-sm font-semibold">{label}</span>
+                <div className="flex flex-1 justify-between">
+                  {Array.from({ length: 7 }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`grid size-7 place-items-center rounded-lg ${(i + r) % 4 !== 3 && i < 5 ? "bg-[#2fb380]" : "bg-white/15"}`}
+                    >
+                      {(i + r) % 4 !== 3 && i < 5 && <Check className="size-4" strokeWidth={3} />}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <ul className="flex gap-6 text-sm text-white/85">
+          {FEATURES.map(({ icon: Icon, key }) => (
+            <li key={key} className="flex items-center gap-2">
+              <Icon className="size-4" />
+              {t(key)}
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Form panel */}
-      <section className="relative z-10 -mt-6 flex items-center justify-center rounded-t-3xl bg-background px-6 py-12 lg:mt-0 lg:rounded-none lg:px-14">
-        <div className="w-full max-w-sm text-start">
-          <h1 className="text-3xl font-extrabold leading-tight">
-            {t("welcomeBack")}
-          </h1>
-          <p className="mt-3 text-muted-foreground">{t("loginSubtitle")}</p>
+      {/* Form side */}
+      <section className="flex flex-col px-6 py-8 sm:px-12">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 lg:invisible">
+            <LogoMark className="size-9" />
+            <span className="text-lg font-extrabold">{t("brand")}</span>
+          </div>
+          <Link
+            href="/login"
+            locale={otherLocale}
+            className="rounded-xl px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            {otherLocale === "en" ? "English" : "العربية"}
+          </Link>
+        </div>
+
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+          <div className="mb-8 grid size-16 place-items-center rounded-3xl bg-primary/10 lg:hidden">
+            <LogoMark className="size-11" />
+          </div>
+          <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{t("welcome")}</h1>
+          <p className="mt-3 leading-7 text-muted-foreground">{t("subtitle")}</p>
 
           <div className="mt-10">
             <GoogleLoginButton
               callbackURL={target}
               initialError={Boolean(error)}
-              labels={{
-                idle: t("continueWithGoogle"),
-                pending: t("redirectingToGoogle"),
-                error: t("signInFailed"),
-              }}
+              labels={{ idle: t("continueWithGoogle"), pending: t("redirecting"), error: t("signInFailed") }}
             />
           </div>
 
-          <p className="mt-8 text-sm leading-6 text-muted-foreground">
-            {t("loginNotice")}
-          </p>
+          <ul className="mt-10 space-y-3 lg:hidden">
+            {FEATURES.map(({ icon: Icon, key }) => (
+              <li key={key} className="flex items-center gap-3 text-sm">
+                <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="size-4" />
+                </span>
+                {t(key)}
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <p className="mx-auto max-w-sm text-center text-xs leading-6 text-muted-foreground">{t("notice")}</p>
       </section>
     </main>
   );

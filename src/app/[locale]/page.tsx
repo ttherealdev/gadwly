@@ -1,14 +1,19 @@
-import { auth, Session } from "@/lib/auth";
-import { requireSession } from "@/lib/require-session";
-import { getLocale } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { redirect } from "@/i18n/navigation";
+import { asLocale } from "@/i18n/routing";
+import { getSession } from "@/lib/require-session";
 
-export default async function GadwlyHomePage() {
-  const locale = await getLocale();
-  const session = await requireSession(locale);
-  if (!session) {
-    redirect("/login");
-  } else {
-    redirect("/gadwly");
-  }
+async function Redirector({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = asLocale((await params).locale);
+  const session = await getSession();
+  redirect({ href: session ? "/gadwly" : "/login", locale });
+  return null;
+}
+
+export default function RootPage({ params }: { params: Promise<{ locale: string }> }) {
+  return (
+    <Suspense>
+      <Redirector params={params} />
+    </Suspense>
+  );
 }

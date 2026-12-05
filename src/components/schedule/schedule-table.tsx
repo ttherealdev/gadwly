@@ -4,12 +4,14 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Plus, Rows3, LayoutGrid as GridIcon } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useRouter, usePathname } from "@/i18n/navigation";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
+import { PageHeader } from "@/components/shell/page-header";
 import { DAYS, type Day, type ScheduleItemDTO } from "./constants";
 import { ScheduleListView } from "./list-view";
 import { ScheduleGridView } from "./grid-view";
@@ -23,14 +25,14 @@ export function ScheduleTable() {
   const searchParams = useSearchParams();
   const view = searchParams.get("view") === "grid" ? "grid" : "list";
 
-  const utils = trpc.useUtils();
-  const { data: items = [], isLoading } = trpc.schedule.list.useQuery();
-  const cycleStatus = trpc.schedule.updateStatus.useMutation({
-    onSuccess: () => utils.schedule.list.invalidate(),
-  });
-  const remove = trpc.schedule.delete.useMutation({
-    onSuccess: () => utils.schedule.list.invalidate(),
-  });
+  const trpc = useTRPC();
+  const qc = useQueryClient();
+  const listKey = trpc.schedule.list.queryKey();
+  const { data, isLoading } = useQuery(trpc.schedule.list.queryOptions());
+  const items = useMemo(() => (data ?? []) as ScheduleItemDTO[], [data]);
+  const invalidate = () => qc.invalidateQueries({ queryKey: listKey });
+  const cycleStatus = useMutation(trpc.schedule.updateStatus.mutationOptions({ onSuccess: invalidate }));
+  const remove = useMutation(trpc.schedule.delete.mutationOptions({ onSuccess: invalidate }));
 
   const [dayFilter, setDayFilter] = useState<Day | "ALL">("ALL");
   const [editItem, setEditItem] = useState<ScheduleItemDTO | null>(null);
@@ -48,7 +50,7 @@ export function ScheduleTable() {
     return map;
   }, [items]);
 
-  function nextStatus(s: string) {
+  function nextStatus(s: ScheduleItemDTO["status"]): ScheduleItemDTO["status"] {
     return s === "PLANNED" ? "IN_PROGRESS" : s === "IN_PROGRESS" ? "DONE" : "PLANNED";
   }
 
@@ -63,13 +65,11 @@ export function ScheduleTable() {
   }
 
   return (
+    <>
+    <PageHeader title={t("title")} description={t("subtitle")} />
     <Card className="overflow-hidden">
       <CardHeader className="flex-col items-start gap-3 sm:flex-row sm:items-center">
-        <div>
-          <CardTitle className="text-xl">{t("title")}</CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <div className="flex w-full items-center gap-2 sm:ms-auto sm:w-auto">
+        <div className="flex w-full items-center gap-2">
           <Tabs value={view} onValueChange={(v) => setView(v as "list" | "grid")}>
             <TabsList>
               <TabsTrigger value="list" className="gap-1.5">
@@ -80,7 +80,7 @@ export function ScheduleTable() {
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          <Button variant="green" className="ms-auto sm:ms-0" onClick={openAdd}>
+          <Button className="ms-auto" onClick={openAdd}>
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">{t("addTask")}</span>
           </Button>
@@ -133,7 +133,7 @@ export function ScheduleTable() {
           <ScheduleListView
             items={filtered}
             onEdit={(item) => { setEditItem(item); setPrefill(undefined); setDialogOpen(true); }}
-            onCycleStatus={(item) => cycleStatus.mutate({ id: item.id, status: nextStatus(item.status) as any })}
+            onCycleStatus={(item) => cycleStatus.mutate({ id: item.id, status: nextStatus(item.status) })}
             onDelete={(item) => remove.mutate({ id: item.id })}
           />
         ) : (
@@ -151,5 +151,6 @@ export function ScheduleTable() {
 
       <TaskDialog open={dialogOpen} onOpenChange={setDialogOpen} item={editItem} prefill={prefill} />
     </Card>
+    </>
   );
 }

@@ -6,83 +6,38 @@ export const notificationsRouter = router({
   subscribe: protectedProcedure
     .input(
       z.object({
-        endpoint: z.string().url(),
-        keys: z.object({ p256dh: z.string(), auth: z.string() }),
-        userAgent: z.string().optional(),
-      })
+        endpoint: z.url(),
+        keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
+        userAgent: z.string().max(300).optional(),
+      }),
     )
-    .mutation(({ ctx, input }) =>
-      ctx.db.pushSubscription.upsert({
+    .mutation(({ ctx, input }) => {
+      const data = { userId: ctx.userId, p256dh: input.keys.p256dh, auth: input.keys.auth, userAgent: input.userAgent };
+      return ctx.db.pushSubscription.upsert({
         where: { endpoint: input.endpoint },
-        create: {
-          userId: ctx.session.user.id,
-          platform: "web",
-          endpoint: input.endpoint,
-          p256dh: input.keys.p256dh,
-          auth: input.keys.auth,
-          userAgent: input.userAgent,
-        },
-        update: {
-          userId: ctx.session.user.id,
-          p256dh: input.keys.p256dh,
-          auth: input.keys.auth,
-          userAgent: input.userAgent,
-        },
-      })
-    ),
-
-  unsubscribe: protectedProcedure
-    .input(z.object({ endpoint: z.string().url() }))
-    .mutation(({ ctx, input }) =>
-      ctx.db.pushSubscription.deleteMany({
-        where: { endpoint: input.endpoint, userId: ctx.session.user.id },
-      })
-    ),
-
-  status: protectedProcedure
-    .input(z.object({ endpoint: z.string().url().optional() }))
-    .query(({ ctx, input }) => {
-      if (!input.endpoint) return { subscribed: false };
-      return ctx.db.pushSubscription
-        .findUnique({ where: { endpoint: input.endpoint } })
-        .then((s) => ({ subscribed: !!s && s.userId === ctx.session.user.id }));
+        create: { endpoint: input.endpoint, ...data },
+        update: data,
+        select: { id: true },
+      });
     }),
 
-  registerFcmToken: protectedProcedure
-    .input(z.object({ token: z.string().min(1) }))
-    .mutation(({ ctx, input }) =>
-      ctx.db.pushSubscription.upsert({
-        where: { endpoint: input.token },
-        create: {
-          userId: ctx.session.user.id,
-          platform: "android",
-          endpoint: input.token,
-        },
-        update: {
-          userId: ctx.session.user.id,
-        },
-      })
-    ),
+  unsubscribe: protectedProcedure.input(z.object({ endpoint: z.url() })).mutation(({ ctx, input }) =>
+    ctx.db.pushSubscription.deleteMany({ where: { endpoint: input.endpoint, userId: ctx.userId } }),
+  ),
 
-  unregisterFcmToken: protectedProcedure
-    .input(z.object({ token: z.string().min(1) }))
-    .mutation(({ ctx, input }) =>
-      ctx.db.pushSubscription.deleteMany({
-        where: { endpoint: input.token, userId: ctx.session.user.id },
-      })
-    ),
+  status: protectedProcedure.input(z.object({ endpoint: z.url().optional() })).query(async ({ ctx, input }) => {
+    if (!input.endpoint) return { subscribed: false };
+    const s = await ctx.db.pushSubscription.findUnique({ where: { endpoint: input.endpoint }, select: { userId: true } });
+    return { subscribed: s?.userId === ctx.userId };
+  }),
 
-  sendTest: protectedProcedure.mutation(async ({ ctx }) => {
-    const count = await ctx.db.pushSubscription.count({ where: { userId: ctx.session.user.id } });
-    if (count === 0) {
-      return { ok: false, reason: "no-subscription" as const };
-    }
-    await sendPushToUser(ctx.session.user.id, {
-      title: "تجربة الإشعارات 🔔",
-      body: "لو شايف الرسالة دي، الإشعارات شغالة تمام.",
+  sendTest: protectedProcedure.input(z.object({ locale: z.enum(["ar", "en"]).default("ar") })).mutation(async ({ ctx, input }) => {
+    const sent = await sendPushToUser(ctx.userId, {
+      title: input.locale === "ar" ? "تجربة الإشعارات 🔔" : "Test notification 🔔",
+      body: input.locale === "ar" ? "الإشعارات تعمل بشكل صحيح." : "Notifications are working.",
       tag: "test-notification",
       url: "/gadwly",
     });
-    return { ok: true, reason: null };
+    return { ok: sent > 0 };
   }),
 });

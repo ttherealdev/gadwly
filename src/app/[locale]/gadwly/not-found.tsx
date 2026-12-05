@@ -1,5 +1,5 @@
 import { NotFoundView } from "@/components/not-found-view";
 
-export default function GadwlyNotFound() {
-  return <NotFoundView fullScreen={false} gadwlyPages />;
+export default function AppNotFound() {
+  return <NotFoundView fullScreen={false} inApp />;
 }

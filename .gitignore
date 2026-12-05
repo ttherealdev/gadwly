@@ -5,3 +5,11 @@ node_modules
 *.log
 .DS_Store
 /prisma/dev.db
+
+# generated
+/src/generated
+/mobile/node_modules
+/mobile/.expo
+/mobile/android
+/mobile/ios
+*.tsbuildinfo

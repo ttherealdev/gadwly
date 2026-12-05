@@ -1,100 +1,100 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { trpc } from "@/lib/trpc";
-import { urlBase64ToUint8Array } from "@/lib/push-client";
+import { useMutation } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import { useTRPC } from "@/lib/trpc";
 
-export type PushSupport =
-  | "checking"
-  | "insecure"
-  | "unsupported"
-  | "unsubscribed"
-  | "subscribed"
-  | "denied";
+export type PushState = "checking" | "insecure" | "unsupported" | "denied" | "unsubscribed" | "subscribed";
+
+function urlBase64ToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
+  const padding = "=".repeat((4 - (base64Url.length % 4)) % 4);
+  const raw = atob((base64Url + padding).replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+async function readyRegistration(timeoutMs = 4000) {
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, rej) => setTimeout(() => rej(new Error("sw-timeout")), timeoutMs)),
+  ]);
+}
 
 export function usePushSubscription() {
-  const [support, setSupport] = useState<PushSupport>("checking");
+  const trpc = useTRPC();
+  const locale = useLocale();
+  const [state, setState] = useState<PushState>("checking");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const subscribe_ = trpc.notifications.subscribe.useMutation();
-  const unsubscribe_ = trpc.notifications.unsubscribe.useMutation();
-  const sendTest_ = trpc.notifications.sendTest.useMutation();
+  const subscribeM = useMutation(trpc.notifications.subscribe.mutationOptions());
+  const unsubscribeM = useMutation(trpc.notifications.unsubscribe.mutationOptions());
+  const testM = useMutation(trpc.notifications.sendTest.mutationOptions());
 
   const refresh = useCallback(async () => {
-
-    if (!window.isSecureContext) {
-      setSupport("insecure");
-      return;
+    if (!window.isSecureContext) return setState("insecure");
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined") {
+      return setState("unsupported");
     }
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      setSupport("unsupported");
-      return;
+    if (Notification.permission === "denied") return setState("denied");
+    try {
+      const reg = await readyRegistration();
+      const sub = await reg.pushManager.getSubscription();
+      setState(sub ? "subscribed" : "unsubscribed");
+    } catch {
+      setState("unsupported");
     }
-    if (Notification.permission === "denied") {
-      setSupport("denied");
-      return;
-    }
-    const reg = await navigator.serviceWorker.ready;
-    const existing = await reg.pushManager.getSubscription();
-    setSupport(existing ? "subscribed" : "unsubscribed");
   }, []);
 
   useEffect(() => {
-    refresh();
+    // Reading browser APIs is the external-system sync this effect exists for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refresh();
   }, [refresh]);
 
   const subscribe = useCallback(async () => {
     setError(null);
-    const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-    if (!publicKey) {
-      setError("missing-vapid-key");
-      return;
-    }
+    const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    if (!key) return setError("missing-vapid-key");
+    setBusy(true);
     try {
       const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setSupport(permission === "denied" ? "denied" : "unsubscribed");
-        return;
-      }
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
-      });
+      if (permission !== "granted") return setState(permission === "denied" ? "denied" : "unsubscribed");
+      const reg = await readyRegistration();
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) }));
       const json = sub.toJSON();
-      await subscribe_.mutateAsync({
+      await subscribeM.mutateAsync({
         endpoint: sub.endpoint,
-        keys: { p256dh: json.keys!.p256dh, auth: json.keys!.auth },
-        userAgent: navigator.userAgent,
+        keys: { p256dh: json.keys!.p256dh!, auth: json.keys!.auth! },
+        userAgent: navigator.userAgent.slice(0, 300),
       });
-      setSupport("subscribed");
-    } catch (err) {
-      console.error("[push] subscribe failed:", err);
-      setError(err instanceof Error ? err.message : "unknown");
+      setState("subscribed");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "subscribe-failed");
+    } finally {
+      setBusy(false);
     }
-  }, [subscribe_]);
+  }, [subscribeM]);
 
   const unsubscribe = useCallback(async () => {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
-    if (sub) {
-      await unsubscribe_.mutateAsync({ endpoint: sub.endpoint });
-      await sub.unsubscribe();
-    }
-    setSupport("unsubscribed");
-  }, [unsubscribe_]);
-
-  const sendTest = useCallback(async () => {
-    setError(null);
+    setBusy(true);
     try {
-      const res = await sendTest_.mutateAsync();
-      if (!res.ok) setError(res.reason ?? "unknown");
-      return res;
-    } catch (err) {
-      console.error("[push] sendTest failed:", err);
-      setError(err instanceof Error ? err.message : "unknown");
-      return { ok: false as const, reason: "unknown" as const };
+      const reg = await readyRegistration();
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await unsubscribeM.mutateAsync({ endpoint: sub.endpoint }).catch(() => {});
+        await sub.unsubscribe();
+      }
+      setState("unsubscribed");
+    } finally {
+      setBusy(false);
     }
-  }, [sendTest_]);
+  }, [unsubscribeM]);
 
-  return { support, error, subscribe, unsubscribe, sendTest, isSendingTest: sendTest_.isPending };
+  const sendTest = useCallback(() => testM.mutateAsync({ locale: locale === "en" ? "en" : "ar" }), [testM, locale]);
+
+  return { state, busy, error, subscribe, unsubscribe, sendTest, testing: testM.isPending, refresh };
 }

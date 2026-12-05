@@ -1,67 +1,61 @@
 import { z } from "zod";
 import { protectedProcedure, router } from "../trpc";
-import { toTRPCError } from "../../lib/trpc-errors";
+import { guard } from "@/lib/trpc-errors";
 
 const categoryEnum = z.enum(["CENTER", "STUDY", "PROJECT", "SPORT", "REST"]);
 const dayEnum = z.enum(["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"]);
 const statusEnum = z.enum(["PLANNED", "IN_PROGRESS", "DONE"]);
-const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const time = z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/);
 
 const upsertInput = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   day: dayEnum,
-  title: z.string().min(1).max(120),
+  title: z.string().trim().min(1).max(120),
   category: categoryEnum,
-  startTime: z.string().regex(timeRegex),
-  endTime: z.string().regex(timeRegex),
+  startTime: time,
+  endTime: time,
   status: statusEnum.default("PLANNED"),
   notes: z.string().max(2000).optional(),
-  color: z.string().optional(),
+  color: z.string().max(20).optional(),
 });
 
 export const scheduleRouter = router({
   list: protectedProcedure.query(({ ctx }) =>
     ctx.db.scheduleItem.findMany({
-      where: { userId: ctx.session.user.id },
+      where: { userId: ctx.userId },
       orderBy: [{ day: "asc" }, { startTime: "asc" }],
-    })
+      select: { id: true, day: true, title: true, category: true, startTime: true, endTime: true, status: true, notes: true },
+    }),
   ),
 
-  upsert: protectedProcedure.input(upsertInput).mutation(async ({ ctx, input }) => {
+  upsert: protectedProcedure.input(upsertInput).mutation(({ ctx, input }) => {
     const { id, ...data } = input;
-    try {
-      return await ctx.db.scheduleItem.upsert({
-        where: { id_userId: { id, userId: ctx.session.user.id } },
-        create: { id, ...data, userId: ctx.session.user.id },
+    return guard(() =>
+      ctx.db.scheduleItem.upsert({
+        where: { id_userId: { id, userId: ctx.userId } },
+        create: { id, ...data, userId: ctx.userId },
         update: data,
-      });
-    } catch (e) {
-      throw toTRPCError(e);
-    }
+      }),
+    );
   }),
 
   updateStatus: protectedProcedure
     .input(z.object({ id: z.string(), status: statusEnum }))
-    .mutation(async ({ ctx, input }) => {
-      try {
-        return await ctx.db.scheduleItem.update({
-          where: { id_userId: { id: input.id, userId: ctx.session.user.id } },
+    .mutation(({ ctx, input }) =>
+      guard(() =>
+        ctx.db.scheduleItem.update({
+          where: { id_userId: { id: input.id, userId: ctx.userId } },
           data: { status: input.status },
-        });
-      } catch (e) {
-        throw toTRPCError(e);
-      }
-    }),
+        }),
+      ),
+    ),
 
-  delete: protectedProcedure
-    .input(z.object({ id: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      try {
-        return await ctx.db.scheduleItem.delete({
-          where: { id_userId: { id: input.id, userId: ctx.session.user.id } },
-        });
-      } catch (e) {
-        throw toTRPCError(e);
-      }
-    }),
+  /** Weekly reset: put every item back to PLANNED. */
+  resetStatuses: protectedProcedure.mutation(({ ctx }) =>
+    ctx.db.scheduleItem.updateMany({ where: { userId: ctx.userId }, data: { status: "PLANNED" } }),
+  ),
+
+  delete: protectedProcedure.input(z.object({ id: z.string() })).mutation(({ ctx, input }) =>
+    guard(() => ctx.db.scheduleItem.delete({ where: { id_userId: { id: input.id, userId: ctx.userId } } })),
+  ),
 });
