@@ -18,4 +18,4 @@ export const DEFAULT_VOLUME: Record<SoundName, number> = {
 export const gainOf = (v: number) => Math.pow(Math.min(100, Math.max(0, v)) / 100, 1.6);
 
 /** Bump when any sound file changes — busts the service-worker and HTTP caches. */
-export const SOUND_VERSION = 2;
+export const SOUND_VERSION = 3;

@@ -1,5 +1,5 @@
 /* Gadwly service worker: web push (adhan / reminders / focus) + static asset cache. */
-const CACHE = "gadwly-static-v3";
+const CACHE = "gadwly-static-v4";
 const PRECACHE = ["/sounds/adhan.mp3", "/sounds/adhan-short.mp3", "/sounds/chime.mp3", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
