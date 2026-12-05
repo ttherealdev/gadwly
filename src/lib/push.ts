@@ -4,10 +4,27 @@ import { db } from "@/lib/db";
 
 const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const privateKey = process.env.VAPID_PRIVATE_KEY;
-const subject = process.env.VAPID_SUBJECT;
-const configured = Boolean(publicKey && privateKey && subject);
 
-if (configured) webpush.setVapidDetails(subject!, publicKey!, privateKey!);
+/** web-push only accepts https: or mailto: subjects; fall back to the production site otherwise. */
+function vapidSubject() {
+  const s = process.env.VAPID_SUBJECT ?? "";
+  return /^(https:|mailto:)/.test(s) ? s : "https://gadwly.vercel.app";
+}
+
+let configured: boolean | null = null;
+/** Configured lazily (not at import) so a bad VAPID value can never break every tRPC route. */
+function ensureConfigured() {
+  if (configured !== null) return configured;
+  try {
+    if (!publicKey || !privateKey) throw new Error("VAPID keys missing");
+    webpush.setVapidDetails(vapidSubject(), publicKey, privateKey);
+    configured = true;
+  } catch (e) {
+    console.warn("[push] disabled:", (e as Error).message);
+    configured = false;
+  }
+  return configured;
+}
 
 export type PushPayload = {
   title: string;
@@ -22,10 +39,7 @@ export type PushPayload = {
 
 /** Sends to every browser the user subscribed; prunes dead endpoints. Returns the number delivered. */
 export async function sendPushToUser(userId: string, payload: PushPayload): Promise<number> {
-  if (!configured) {
-    console.warn("[push] VAPID keys missing — skipping.");
-    return 0;
-  }
+  if (!ensureConfigured()) return 0;
   const subs = await db.pushSubscription.findMany({ where: { userId } });
   const body = JSON.stringify(payload);
   const results = await Promise.all(
