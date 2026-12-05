@@ -6,7 +6,8 @@
       "name": "gadwly-mobile",
       "dependencies": {
         "@better-auth/expo": "^1.7.29",
-        "@expo-google-fonts/ibm-plex-sans-arabic": "^0.4.2",
+        "@expo-google-fonts/cairo": "^0.4.2",
+        "@expo-google-fonts/lalezar": "^0.4.1",
         "@tanstack/react-query": "^5.108.4",
         "@trpc/client": "^11.36.3",
         "@trpc/server": "^11.36.3",
@@ -215,7 +216,9 @@
 
     "@better-fetch/fetch": ["@better-fetch/fetch@1.3.3", "", {}, "sha512-U6SlDt/GUWtK2JAxS/NhdoYTEim+EL1G5byz2TUj83KjLZBUpYzb5SmX0aXaCnbGkAjFKnV/o/0+cyXMbEcqqg=="],
 
-    "@expo-google-fonts/ibm-plex-sans-arabic": ["@expo-google-fonts/ibm-plex-sans-arabic@0.4.2", "", {}, "sha512-Cx24iSo/4pWBKHVf69tbVLDUiHWCSTHrhKPw/+SYWLDnyiX10WXh+amNWRSo9N3ruwd+qk9AQgDaIY1KO0u1Ig=="],
+    "@expo-google-fonts/cairo": ["@expo-google-fonts/cairo@0.4.2", "", {}, "sha512-iWXHgE4MH6BfFqs8IxhbjNphAboUsb8NSEVIf1kWVGkiwCkAXDHxotgASabuPhhM1SQQXrgOPdmjT9VyeakM3Q=="],
+
+    "@expo-google-fonts/lalezar": ["@expo-google-fonts/lalezar@0.4.1", "", {}, "sha512-1bSXcPR+lO+BB8k2Zuz3oPWAmt4TXRyhNsEwnBTvzPqijqaZ6fPJwpWNbkBd9uMWaStF0yLt/q6WT1RJajdYiw=="],
 
     "@expo-google-fonts/material-symbols": ["@expo-google-fonts/material-symbols@0.4.56", "", {}, "sha512-XZjIkqFQ7Gg8Xwoqnes2Qc+IIiv3F21LZK88863aO0oYct2qizRB/31O37cZrzd0H9NVoR8qn4gLHGpvi3vO/g=="],
 

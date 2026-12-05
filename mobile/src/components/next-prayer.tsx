@@ -1,8 +1,9 @@
 import { View } from "react-native";
 import { MoonStar } from "lucide-react-native";
-import { Txt, mono } from "./ui";
+import { BrutalBox, Tag, Txt, mono } from "./ui";
 import { useI18n } from "~/lib/i18n";
 import { usePrayer } from "~/lib/hooks";
+import { useColors } from "~/lib/theme";
 import { formatClock, formatHijri } from "@shared/prayer";
 
 function countdown(ms: number) {
@@ -11,32 +12,39 @@ function countdown(ms: number) {
   return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
 }
 
+/** Brutalist next-prayer card: flat blue panel, black countdown chip with yellow digits. */
 export function NextPrayerHero({ big }: { big?: boolean }) {
   const { t, lang } = useI18n();
   const { next, now } = usePrayer();
+  const c = useColors();
   if (!next) return null;
   return (
-    <View style={{ backgroundColor: "#0c8f87", borderRadius: 24, padding: big ? 24 : 18, overflow: "hidden" }}>
-      <View style={{ position: "absolute", end: -20, top: -20, opacity: 0.12 }}>
+    <BrutalBox bg={c.prayer} shadow={big ? 6 : 4} style={{ padding: big ? 22 : 16, overflow: "hidden" }}>
+      <View style={{ position: "absolute", end: -20, top: -20, opacity: 0.18 }}>
         <MoonStar size={big ? 160 : 110} color="#fff" />
       </View>
-      <Txt size={13} color="rgba(255,255,255,0.85)">
-        {t("prayer.next")} · {formatHijri(now, lang)}
-      </Txt>
-      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 4 }}>
-        <Txt weight="bold" size={big ? 36 : 26} color="#fff">
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <Tag bg="#fff">{t("prayer.next")}</Tag>
+        <Txt size={12} weight="semibold" color="rgba(255,255,255,0.92)">
+          {formatHijri(now, lang)}
+        </Txt>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 }}>
+        <Txt weight="display" size={big ? 50 : 38} color="#fff">
           {t(`prayers.${next.key}` as never)}
         </Txt>
-        <Txt weight="medium" size={16} color="rgba(255,255,255,0.9)">
+        <Txt weight="bold" size={16} color="#fff">
           {formatClock(next.at, lang)}
         </Txt>
       </View>
-      <Txt weight="bold" size={big ? 48 : 32} color="#fff" style={[mono, { marginTop: 6, textAlign: "left" }]}>
-        {countdown(next.at.getTime() - now.getTime())}
-      </Txt>
-      <Txt size={12} color="rgba(255,255,255,0.8)">
+      <View style={{ alignSelf: "flex-start", marginTop: 4, backgroundColor: "#0b0b0b", borderRadius: 8, paddingHorizontal: 10 }}>
+        <Txt weight="bold" size={big ? 40 : 30} color={c.secondary} style={mono}>
+          {countdown(next.at.getTime() - now.getTime())}
+        </Txt>
+      </View>
+      <Txt size={12} weight="semibold" color="rgba(255,255,255,0.92)" style={{ marginTop: 6 }}>
         {t("prayer.remaining")}
       </Txt>
-    </View>
+    </BrutalBox>
   );
 }

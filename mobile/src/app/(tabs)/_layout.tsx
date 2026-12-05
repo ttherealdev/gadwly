@@ -9,7 +9,7 @@ export default function TabsLayout() {
   usePrayerScheduler();
 
   return (
-    <NativeTabs backgroundColor={c.card} indicatorColor={c.primarySoft} labelStyle={{ selected: { color: c.primary } }}>
+    <NativeTabs backgroundColor={c.card} indicatorColor={c.secondary} iconColor={{ default: c.muted, selected: c.night }} labelStyle={{ default: { color: c.muted, fontWeight: "700" }, selected: { color: c.text, fontWeight: "900" } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t("tabs.today")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />

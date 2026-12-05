@@ -16,9 +16,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { font, radius, useColors } from "~/lib/theme";
+import { BORDER, font, radius, shadowOffset, useColors } from "~/lib/theme";
 
-type Weight = "regular" | "medium" | "semibold" | "bold";
+type Weight = "regular" | "medium" | "semibold" | "bold" | "display";
 
 export function Txt({
   weight = "regular",
@@ -27,13 +27,25 @@ export function Txt({
   muted,
   style,
   ...props
-}: TextProps & { weight?: Weight; size?: number; color?: string; muted?: boolean }) {
+}: TextProps & {
+  weight?: Weight;
+  size?: number;
+  color?: string;
+  muted?: boolean;
+}) {
   const c = useColors();
   return (
     <Text
       {...props}
       style={[
-        { fontFamily: font[weight], fontSize: size, color: color ?? (muted ? c.muted : c.text), textAlign: "auto", writingDirection: "auto" },
+        {
+          fontFamily: font[weight],
+          fontSize: size,
+          color: color ?? (muted ? c.muted : c.text),
+          textAlign: "auto",
+          writingDirection: "auto",
+        },
+        weight === "display" && { lineHeight: size * 1.35 },
         style,
       ]}
     />
@@ -47,37 +59,154 @@ export function Screen({
   scroll = true,
   contentStyle,
   ...props
-}: ScrollViewProps & { refreshing?: boolean; onRefresh?: () => void; scroll?: boolean; contentStyle?: StyleProp<ViewStyle> }) {
+}: ScrollViewProps & {
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  scroll?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+}) {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const pad = { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 100, paddingHorizontal: 18 };
-  if (!scroll) return <View style={[{ flex: 1, backgroundColor: c.background }, pad, contentStyle]}>{children}</View>;
+  const pad = {
+    paddingTop: insets.top + 12,
+    paddingBottom: insets.bottom + 100,
+    paddingHorizontal: 18,
+  };
+  if (!scroll)
+    return (
+      <View
+        style={[{ flex: 1, backgroundColor: c.background }, pad, contentStyle]}
+      >
+        {children}
+      </View>
+    );
   return (
     <ScrollView
       {...props}
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[pad, { gap: 16 }, contentStyle]}
-      refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined}
+      contentContainerStyle={[pad, { gap: 18 }, contentStyle]}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={!!refreshing}
+            onRefresh={onRefresh}
+            tintColor={c.primary}
+          />
+        ) : undefined
+      }
     >
       {children}
     </ScrollView>
   );
 }
 
-export function Card({ style, ...props }: ViewProps) {
+/**
+ * Neo-brutalist box: ink outline + hard offset shadow. RN shadows always blur
+ * (and Android only has elevation), so the shadow is a solid ink layer behind.
+ * Layout props (margin/flex/width) go on the outer wrapper, the rest inside.
+ */
+export function BrutalBox({
+  children,
+  style,
+  bg,
+  shadow = 4,
+  r = radius.lg,
+  pressed,
+}: {
+  children?: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  bg?: string;
+  shadow?: number;
+  r?: number;
+  pressed?: boolean;
+}) {
   const c = useColors();
+  const o = shadowOffset(shadow);
+  const flat = (StyleSheet.flatten(style) ?? {}) as ViewStyle;
+  const {
+    margin,
+    marginTop,
+    marginBottom,
+    marginHorizontal,
+    marginVertical,
+    marginStart,
+    marginEnd,
+    flex,
+    alignSelf,
+    width,
+    minWidth,
+    maxWidth,
+    ...inner
+  } = flat;
   return (
     <View
-      {...props}
-      style={[
-        { backgroundColor: c.card, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, padding: 16 },
-        style,
-      ]}
-    />
+      style={{
+        margin,
+        marginTop,
+        marginBottom,
+        marginHorizontal,
+        marginVertical,
+        marginStart,
+        marginEnd,
+        flex,
+        alignSelf,
+        width,
+        minWidth,
+        maxWidth,
+      }}
+    >
+      {shadow > 0 && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: o.y,
+            bottom: -o.y,
+            left: o.x,
+            right: -o.x,
+            backgroundColor: c.ink,
+            borderRadius: r,
+          }}
+        />
+      )}
+      <View
+        style={[
+          {
+            backgroundColor: bg ?? c.card,
+            borderRadius: r,
+            borderWidth: BORDER,
+            borderColor: c.ink,
+          },
+          flex != null && { flex: 1 },
+          inner,
+          pressed &&
+            shadow > 0 && {
+              transform: [{ translateX: o.x }, { translateY: o.y }],
+            },
+        ]}
+      >
+        {children}
+      </View>
+    </View>
   );
 }
 
-type BtnVariant = "primary" | "secondary" | "outline" | "ghost" | "prayer" | "danger";
+export function Card({ style, children, tone }: ViewProps & { tone?: string }) {
+  return (
+    <BrutalBox bg={tone} style={[{ padding: 16 }, style]}>
+      {children}
+    </BrutalBox>
+  );
+}
+
+type BtnVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "prayer"
+  | "danger"
+  | "success";
 
 export function Button({
   title,
@@ -89,7 +218,7 @@ export function Button({
   disabled,
   onPress,
   ...props
-}: Omit<PressableProps, "style"> & {
+}: Omit<PressableProps, "style" | "children"> & {
   title: string;
   variant?: BtnVariant;
   icon?: React.ReactNode;
@@ -100,20 +229,23 @@ export function Button({
   const c = useColors();
   const bg: Record<BtnVariant, string> = {
     primary: c.primary,
-    secondary: c.primarySoft,
+    secondary: c.secondary,
     outline: c.card,
     ghost: "transparent",
     prayer: c.prayer,
     danger: c.danger,
+    success: c.success,
   };
   const fg: Record<BtnVariant, string> = {
-    primary: c.onPrimary,
-    secondary: c.primary,
+    primary: c.night,
+    secondary: c.night,
     outline: c.text,
     ghost: c.text,
     prayer: "#fff",
-    danger: "#fff",
+    danger: c.night,
+    success: c.night,
   };
+  const flat = variant === "ghost";
   const h = size === "lg" ? 54 : size === "sm" ? 36 : 46;
   return (
     <Pressable
@@ -123,38 +255,60 @@ export function Button({
         void Haptics.selectionAsync();
         onPress?.(e);
       }}
-      style={({ pressed }) => [
-        {
-          height: h,
-          paddingHorizontal: size === "sm" ? 14 : 20,
-          borderRadius: size === "sm" ? 10 : radius.md,
-          backgroundColor: bg[variant],
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 8,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
-          borderWidth: variant === "outline" ? 1 : 0,
-          borderColor: c.border,
-          transform: [{ scale: pressed ? 0.98 : 1 }],
-        },
-        style,
-      ]}
+      style={{ opacity: disabled ? 0.5 : 1 }}
     >
-      {loading ? <ActivityIndicator color={fg[variant]} /> : icon}
-      {title ? (
-        <Txt weight="semibold" size={size === "lg" ? 17 : size === "sm" ? 13 : 15} color={fg[variant]}>
-          {title}
-        </Txt>
-      ) : null}
+      {({ pressed }) => (
+        <BrutalBox
+          bg={bg[variant]}
+          shadow={flat ? 0 : size === "sm" ? 2 : 3}
+          r={radius.md}
+          pressed={pressed}
+          style={[
+            {
+              height: h,
+              paddingHorizontal: size === "sm" ? 12 : 18,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+            },
+            flat && { borderWidth: 0 },
+            style,
+          ]}
+        >
+          {loading ? <ActivityIndicator color={fg[variant]} /> : icon}
+          {title ? (
+            <Txt
+              weight="bold"
+              size={size === "lg" ? 17 : size === "sm" ? 13 : 15}
+              color={fg[variant]}
+            >
+              {title}
+            </Txt>
+          ) : null}
+        </BrutalBox>
+      )}
     </Pressable>
   );
 }
 
-export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+export function SectionTitle({
+  children,
+  right,
+}: {
+  children: React.ReactNode;
+  right?: React.ReactNode;
+}) {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-      <Txt weight="bold" size={17}>
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        marginBottom: 10,
+      }}
+    >
+      <Txt weight="display" size={22}>
         {children}
       </Txt>
       {right}
@@ -162,11 +316,67 @@ export function SectionTitle({ children, right }: { children: React.ReactNode; r
   );
 }
 
-export function ProgressBar({ value, color, style }: { value: number; color?: string; style?: StyleProp<ViewStyle> }) {
+/** Small ink-outlined tag (e.g. "2/6", "الصلاة القادمة"). */
+export function Tag({
+  children,
+  bg,
+  color,
+}: {
+  children: React.ReactNode;
+  bg?: string;
+  color?: string;
+}) {
   const c = useColors();
   return (
-    <View style={[{ height: 6, borderRadius: 3, backgroundColor: c.border, overflow: "hidden" }, style]}>
-      <View style={{ width: `${Math.round(Math.min(1, Math.max(0, value || 0)) * 100)}%`, height: "100%", backgroundColor: color ?? c.primary, borderRadius: 3 }} />
+    <View
+      style={{
+        borderWidth: 2,
+        borderColor: c.ink,
+        backgroundColor: bg ?? c.secondary,
+        borderRadius: radius.sm,
+        paddingHorizontal: 8,
+        paddingVertical: 1,
+        alignSelf: "flex-start",
+      }}
+    >
+      <Txt weight="bold" size={12} color={color ?? c.night}>
+        {children}
+      </Txt>
+    </View>
+  );
+}
+
+export function ProgressBar({
+  value,
+  color,
+  style,
+}: {
+  value: number;
+  color?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const c = useColors();
+  return (
+    <View
+      style={[
+        {
+          height: 12,
+          borderRadius: 6,
+          borderWidth: 2,
+          borderColor: c.ink,
+          backgroundColor: c.card,
+          overflow: "hidden",
+        },
+        style,
+      ]}
+    >
+      <View
+        style={{
+          width: `${Math.round(Math.min(1, Math.max(0, value || 0)) * 100)}%`,
+          height: "100%",
+          backgroundColor: color ?? c.primary,
+        }}
+      />
     </View>
   );
 }
@@ -182,7 +392,11 @@ export function Segmented<T extends string>({
 }) {
   const c = useColors();
   return (
-    <View style={{ flexDirection: "row", backgroundColor: c.border, borderRadius: 12, padding: 3 }}>
+    <BrutalBox
+      shadow={2}
+      r={radius.md}
+      style={{ flexDirection: "row", padding: 3, gap: 3 }}
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -192,29 +406,63 @@ export function Segmented<T extends string>({
               void Haptics.selectionAsync();
               onChange(o.value);
             }}
-            style={{ flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: "center", backgroundColor: active ? c.card : "transparent" }}
+            style={{
+              flex: 1,
+              paddingVertical: 8,
+              borderRadius: 5,
+              alignItems: "center",
+              backgroundColor: active ? c.ink : "transparent",
+            }}
           >
-            <Txt weight="semibold" size={13} color={active ? c.text : c.muted}>
+            <Txt
+              weight="bold"
+              size={13}
+              color={active ? c.background : c.muted}
+            >
               {o.label}
             </Txt>
           </Pressable>
         );
       })}
-    </View>
+    </BrutalBox>
   );
 }
 
-export function Center({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 }, style]}>{children}</View>;
+export function Center({
+  children,
+  style,
+}: {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View
+      style={[
+        {
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
+          gap: 12,
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 
 export function Loading() {
   const c = useColors();
   return (
-    <Center>
+    <Center style={{ backgroundColor: c.background }}>
       <ActivityIndicator color={c.primary} size="large" />
     </Center>
   );
 }
 
-export const mono: TextStyle = { fontVariant: ["tabular-nums"], writingDirection: "ltr" };
+export const mono: TextStyle = {
+  fontVariant: ["tabular-nums"],
+  writingDirection: "ltr",
+};

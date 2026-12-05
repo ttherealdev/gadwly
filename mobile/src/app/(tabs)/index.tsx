@@ -1,7 +1,14 @@
 import { View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Card, Screen, SectionTitle, Txt, ProgressBar, Button } from "~/components/ui";
+import {
+  Card,
+  Screen,
+  SectionTitle,
+  Txt,
+  ProgressBar,
+  Button,
+} from "~/components/ui";
 import { PlanCell } from "~/components/plan-cell";
 import { NextPrayerHero } from "~/components/next-prayer";
 import { useTRPC } from "~/lib/trpc";
@@ -23,23 +30,35 @@ export default function Today() {
   const today = toYmd(new Date());
   const key = trpc.planner.today.queryKey({ today });
   const plan = useQuery(trpc.planner.today.queryOptions({ today }));
-  const stats = useQuery(trpc.pomodoro.stats.queryOptions({ tzOffset: new Date().getTimezoneOffset() }));
+  const stats = useQuery(
+    trpc.pomodoro.stats.queryOptions({
+      tzOffset: new Date().getTimezoneOffset(),
+    })
+  );
   const setEntry = useMutation(
     trpc.planner.setEntry.mutationOptions({
       onMutate: async ({ rowId, value }) => {
         await qc.cancelQueries({ queryKey: key });
         const prev = qc.getQueryData(key);
-        qc.setQueryData(key, (old) => old?.map((p) => ({ ...p, rows: p.rows.map((r) => (r.id === rowId ? { ...r, value } : r)) })));
+        qc.setQueryData(key, (old) =>
+          old?.map((p) => ({
+            ...p,
+            rows: p.rows.map((r) => (r.id === rowId ? { ...r, value } : r)),
+          }))
+        );
         return { prev };
       },
       onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(key, ctx.prev),
-      onSettled: () => qc.invalidateQueries({ queryKey: trpc.planner.pathKey() }),
-    }),
+      onSettled: () =>
+        qc.invalidateQueries({ queryKey: trpc.planner.pathKey() }),
+    })
   );
 
   const h = new Date().getHours();
-  const greet = h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
-  const rows = plan.data?.flatMap((p) => p.rows.map((r) => ({ ...r, plan: p }))) ?? [];
+  const greet =
+    h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+  const rows =
+    plan.data?.flatMap((p) => p.rows.map((r) => ({ ...r, plan: p }))) ?? [];
   const done = rows.filter((r) => isFilled(r.kind, r.value, r.target)).length;
   const goal = prefs.data?.dailyFocusGoalMin ?? 120;
   const mins = stats.data?.todayMinutes ?? 0;
@@ -54,10 +73,16 @@ export default function Today() {
       }}
     >
       <View>
-        <Txt weight="bold" size={26}>
+        <Txt weight="display" size={34}>
           {t(`greet.${greet}` as never)}، {session?.user.name?.split(" ")[0]}
         </Txt>
-        <Txt muted>{new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en-US", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</Txt>
+        <Txt muted>
+          {new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en-US", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          }).format(new Date())}
+        </Txt>
       </View>
 
       {settings ? (
@@ -65,29 +90,68 @@ export default function Today() {
       ) : (
         <Card style={{ gap: 10 }}>
           <Txt weight="semibold">{t("prayer.needLocation")}</Txt>
-          <Button title={t("prayer.setLocation")} variant="prayer" onPress={() => router.navigate("/(tabs)/prayer")} />
+          <Button
+            title={t("prayer.setLocation")}
+            variant="prayer"
+            onPress={() => router.navigate("/(tabs)/prayer")}
+          />
         </Card>
       )}
 
       <Card>
-        <SectionTitle right={rows.length ? <Txt weight="bold" size={13} muted>{t("today.done", { done, total: rows.length })}</Txt> : null}>
+        <SectionTitle
+          right={
+            rows.length ? (
+              <Txt weight="bold" size={13} muted>
+                {t("today.done", { done, total: rows.length })}
+              </Txt>
+            ) : null
+          }
+        >
           {t("today.plan")}
         </SectionTitle>
-        {rows.length > 0 && <ProgressBar value={done / rows.length} color={c.success} style={{ marginBottom: 8 }} />}
+        {rows.length > 0 && (
+          <ProgressBar
+            value={done / rows.length}
+            color={c.success}
+            style={{ marginBottom: 8 }}
+          />
+        )}
         {plan.isLoading ? (
           <Txt muted>{t("common.loading")}</Txt>
         ) : rows.length === 0 ? (
-          <Txt muted>{plan.data?.length ? t("today.empty") : t("today.noPlans")}</Txt>
+          <Txt muted>
+            {plan.data?.length ? t("today.empty") : t("today.noPlans")}
+          </Txt>
         ) : (
           rows.map((r) => (
-            <View key={`${r.plan.id}:${r.id}`} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.border }}>
+            <View
+              key={`${r.plan.id}:${r.id}`}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+                paddingVertical: 8,
+                borderTopWidth: 1,
+                borderTopColor: c.border,
+              }}
+            >
               <View style={{ flex: 1 }}>
-                <Txt weight="semibold" style={isFilled(r.kind, r.value, r.target) ? { color: c.muted, textDecorationLine: "line-through" } : undefined}>
+                <Txt
+                  weight="semibold"
+                  style={
+                    isFilled(r.kind, r.value, r.target)
+                      ? { color: c.muted, textDecorationLine: "line-through" }
+                      : undefined
+                  }
+                >
                   {r.label}
                 </Txt>
                 <Txt size={12} muted>
                   {r.plan.emoji} {r.plan.title}
-                  {r.prayer && times ? ` · ${formatClock(times[r.prayer as PrayerKey], lang)}` : ""}
+                  {r.prayer && times
+                    ? ` · ${formatClock(times[r.prayer as PrayerKey], lang)}`
+                    : ""}
                 </Txt>
               </View>
               <PlanCell
@@ -96,7 +160,9 @@ export default function Today() {
                 target={r.target}
                 unit={r.unit}
                 label={r.label}
-                onChange={(value) => setEntry.mutate({ rowId: r.id, slot: r.slot, value })}
+                onChange={(value) =>
+                  setEntry.mutate({ rowId: r.id, slot: r.slot, value })
+                }
               />
             </View>
           ))
@@ -105,11 +171,15 @@ export default function Today() {
 
       <Card style={{ gap: 8 }}>
         <SectionTitle>{t("today.focus")}</SectionTitle>
-        <Txt weight="bold" size={22}>
+        <Txt weight="display" size={30}>
           {t("today.minutes", { n: mins })}
         </Txt>
         <ProgressBar value={mins / goal} />
-        <Button title={t("focus.start")} onPress={() => router.navigate("/(tabs)/focus")} style={{ marginTop: 6 }} />
+        <Button
+          title={t("focus.start")}
+          onPress={() => router.navigate("/(tabs)/focus")}
+          style={{ marginTop: 6 }}
+        />
       </Card>
     </Screen>
   );

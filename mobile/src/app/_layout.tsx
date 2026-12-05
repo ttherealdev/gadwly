@@ -8,11 +8,12 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
   useFonts,
-  IBMPlexSansArabic_400Regular,
-  IBMPlexSansArabic_500Medium,
-  IBMPlexSansArabic_600SemiBold,
-  IBMPlexSansArabic_700Bold,
-} from "@expo-google-fonts/ibm-plex-sans-arabic";
+  Cairo_400Regular,
+  Cairo_600SemiBold,
+  Cairo_700Bold,
+  Cairo_900Black,
+} from "@expo-google-fonts/cairo";
+import { Lalezar_400Regular } from "@expo-google-fonts/lalezar";
 import { I18nProvider, useI18n } from "~/lib/i18n";
 import { TRPCProvider, queryClient, trpcClient } from "~/lib/trpc";
 import { authClient } from "~/lib/auth";
@@ -25,10 +26,11 @@ function RootStack() {
   const { data: session, isPending } = authClient.useSession();
   const c = useColors();
   const [fontsLoaded] = useFonts({
-    IBMPlexSansArabic_400Regular,
-    IBMPlexSansArabic_500Medium,
-    IBMPlexSansArabic_600SemiBold,
-    IBMPlexSansArabic_700Bold,
+    Cairo_400Regular,
+    Cairo_600SemiBold,
+    Cairo_700Bold,
+    Cairo_900Black,
+    Lalezar_400Regular,
   });
   const loading = !ready || !fontsLoaded || isPending;
 
@@ -40,10 +42,18 @@ function RootStack() {
   const signedIn = !!session?.user;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: c.background },
+      }}
+    >
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="plan/[id]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen
+          name="plan/[id]"
+          options={{ animation: "slide_from_right" }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" />
