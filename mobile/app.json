@@ -15,6 +15,10 @@
         "NSLocationWhenInUseUsageDescription": "نستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة فقط.",
         "UIBackgroundModes": [
           "audio"
+        ],
+        "CFBundleLocalizations": [
+          "ar",
+          "en"
         ]
       }
     },
@@ -31,7 +35,12 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.ACCESS_FINE_LOCATION"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -86,11 +95,20 @@
     ],
     "extra": {
       "supportsRTL": true,
-      "forcesRTL": false
+      "forcesRTL": false,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b73d0e42-8366-4d43-907f-347260a4edca"
+      }
     },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "owner": "anoscodes"
   }
 }
