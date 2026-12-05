@@ -10,8 +10,8 @@
 
 Trimmed to ~1 minute, crossfaded into seamless loops and loudness-normalized.
 
-- `rain.m4a`: "Rain against the window.ogg" by cori, Public domain. https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg
-- `fire.m4a`: "Campfire sound ambience.ogg" by Glaneur de sons, CC BY 3.0. https://commons.wikimedia.org/wiki/File:Campfire_sound_ambience.ogg
+- `rain.m4a`: "October rain in Nepal.ogg" by Nirmal Dulal, CC BY-SA 4.0 (this loop is a derivative under the same license). https://commons.wikimedia.org/wiki/File:October_rain_in_Nepal.ogg
+- `fire.m4a`: "WWS Bonfireburning.ogg" by Work With Sounds / Werstas, CC BY 4.0. https://commons.wikimedia.org/wiki/File:WWS_Bonfireburning.ogg
 - `river.m4a`: "433589 jackthemurray stream-river-water-up-close.wav" by jackthemurray, CC0. https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav
 - `coffee.m4a`: "High school cafeteria.ogg" by aradlaw, Public domain. https://commons.wikimedia.org/wiki/File:High_school_cafeteria.ogg
 - `transport.m4a`: "Taiwan railways EP727 train cars sounds.ogg" by Jidanni, CC0. https://commons.wikimedia.org/wiki/File:Taiwan_railways_EP727_train_cars_sounds.ogg

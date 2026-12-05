@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DEFAULT_VOLUME, SOUND_NAMES, gainOf, type SoundName } from "@/shared/ambient";
+import { DEFAULT_VOLUME, SOUND_NAMES, SOUND_VERSION, gainOf, type SoundName } from "@/shared/ambient";
 
 export { SOUND_NAMES, type SoundName };
 
@@ -57,7 +57,7 @@ export function useAmbientSounds() {
     let p = buffers.current.get(name);
     if (!p) {
       const get = (ext: "m4a" | "mp3") =>
-        fetch(`/sounds/ambient/${name}.${ext}`)
+        fetch(`/sounds/ambient/${name}.${ext}?v=${SOUND_VERSION}`)
           .then((r) => {
             if (!r.ok) throw new Error(`sound ${name}: ${r.status}`);
             return r.arrayBuffer();
