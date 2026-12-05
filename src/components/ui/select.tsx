@@ -5,7 +5,14 @@ import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const Select = SelectPrimitive.Root;
-const SelectValue = SelectPrimitive.Value;
+/**
+ * Base UI renders the raw value (e.g. "SAT") unless told how to label it, so
+ * a label renderer is required here — never show enum keys to users.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- each call site narrows its own value type
+function SelectValue<V = any>({ children, ...props }: Omit<React.ComponentProps<typeof SelectPrimitive.Value>, "children"> & { children: (value: V) => React.ReactNode }) {
+  return <SelectPrimitive.Value {...props}>{children as never}</SelectPrimitive.Value>;
+}
 
 function SelectTrigger({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (

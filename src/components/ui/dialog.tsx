@@ -2,6 +2,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -15,6 +16,7 @@ function DialogContent({
   hideClose,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Popup> & { hideClose?: boolean }) {
+  const t = useTranslations("a11y");
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-night/50 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
@@ -30,7 +32,7 @@ function DialogContent({
         <div className="mx-auto -mt-2 mb-4 h-1.5 w-12 rounded-full bg-ink/25 sm:hidden" aria-hidden />
         {children}
         {!hideClose && (
-          <DialogPrimitive.Close className="absolute end-4 top-4 grid size-8 place-items-center rounded-md border-2 border-ink bg-card shadow-brutal-sm brutal-press hover:bg-secondary">
+          <DialogPrimitive.Close aria-label={t("close")} className="absolute end-4 top-4 grid size-8 place-items-center rounded-md border-2 border-ink bg-card shadow-brutal-sm brutal-press hover:bg-secondary">
             <X className="size-4" />
           </DialogPrimitive.Close>
         )}

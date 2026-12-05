@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TimeField } from "@/components/ui/time-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
@@ -105,7 +106,7 @@ export function TaskDialog({
             <div className="space-y-1.5">
               <Label>{t("table.day")}</Label>
               <Select value={day} onValueChange={(v) => setDay(v as Day)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue>{(v: Day) => td(v)}</SelectValue></SelectTrigger>
                 <SelectContent>
                   {DAYS.map((d) => <SelectItem key={d} value={d}>{td(d)}</SelectItem>)}
                 </SelectContent>
@@ -114,7 +115,7 @@ export function TaskDialog({
             <div className="space-y-1.5">
               <Label>{t("table.category")}</Label>
               <Select value={category} onValueChange={(v) => setCategory(v as Category)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue>{(v: Category) => tc(v)}</SelectValue></SelectTrigger>
                 <SelectContent>
                   {CATEGORIES.map((c) => <SelectItem key={c} value={c}>{tc(c)}</SelectItem>)}
                 </SelectContent>
@@ -130,11 +131,11 @@ export function TaskDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>{t("table.start")}</Label>
-              <Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+              <TimeField value={startTime} onChange={setStartTime} />
             </div>
             <div className="space-y-1.5">
               <Label>{t("table.end")}</Label>
-              <Input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+              <TimeField value={endTime} onChange={setEndTime} />
             </div>
           </div>
 

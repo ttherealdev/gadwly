@@ -533,5 +533,17 @@
     "WED": "Wednesday",
     "THU": "Thursday",
     "FRI": "Friday"
+  },
+  "a11y": {
+    "sidebar": "Sidebar",
+    "sidebarDescription": "App navigation links",
+    "toggleSidebar": "Toggle sidebar",
+    "close": "Close"
+  },
+  "time": {
+    "hour": "Hour",
+    "minute": "Minute",
+    "am": "AM",
+    "pm": "PM"
   }
 }
